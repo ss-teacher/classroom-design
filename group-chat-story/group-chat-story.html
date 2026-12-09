@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단톡방에서 생긴 일</title>
+
+<script id="story-data">
+/* ════════════════════════════════════════════════════════════════
+   이야기 데이터 — 대사를 고치거나 에피소드를 더할 때는 이 칸만 고치면 돼요.
+   ════════════════════════════════════════════════════════════════
+
+   ■ 이름 쓰는 법 (설정에서 이름을 바꿔도 조사가 저절로 맞춰져요)
+     {dasom}        → 다솜
+     {dasom:이}     → 다솜이 / 마루   (받침이 있을 때만 '이'가 붙어요. 아이들 말투용)
+     {dasom:은는}   → 다솜은 / 마루는      {dasom:이가} → 다솜이 / 마루가
+     {dasom:을를}   → 다솜을 / 마루를      {dasom:아야} → 다솜아 / 마루야
+     {room:side}    → 방 이름(진짜 4모둠)
+
+   ■ 장면(node) 종류
+     narration  장면 설명 (해요체)
+     chat       대화방 장면. events가 위에서부터 차례로 일어나요.
+     thought    나의 속마음 한 줄
+     pause      멈춤 질문
+     choice     갈림길. stance: -1 따라가기 / 0 가만히 있기 / +1 말하기
+     route      세 선택의 합으로 결말을 정해요.
+     ending     결말 이름과 마지막 질문
+
+   ■ chat 장면의 events
+     { from, text }            메시지. delay(쓰기 전 뜸, 1000=1초)와 typing(쓰는 중 시간)을 따로 줄 수 있어요.
+     { read: 4, pace }         바로 앞 메시지의 '읽음' 숫자가 1부터 4까지 올라가요. pace: "fast" | "slow"
+     { silence: 5000 }         아무 일도 일어나지 않는 시간(침묵)
+     { ghost: "dasom", ms }    '쓰는 중' 표시가 떴다가 메시지 없이 사라져요.
+     { react: "메시지id", from } 웃는 표시를 눌러요.
+     { notify: "side", from, text }  다른 방에서 온 알림
+     { invite: "side", from }  새 방 초대 알림
+     { leave: "dasom" }        방을 나가요.
+     { system: "…" }           방 안내 문구
+     { thought: "…" }          대화 도중 바뀌는 나의 속마음
+     { clock, phase }          시각과 시간대(evening | night | morning | day)를 바꿔요.
+     { draft: "…" }            (다솜의 화면) 입력 칸에 썼다가 지우는 글
+     onlyIf: { c3: [1] }       그 갈림길에서 해당 선택을 했을 때만 나와요.
+     onlyIf: { spoke: true }   한 번이라도 '말하기'를 골랐을 때만 나와요.
+     onlyIf: { ending: ["line"] }  그 결말일 때만 나와요.
+   ════════════════════════════════════════════════════════════════ */
+
+const EPISODES = [
+{
+  id: "ep1",
+  title: "새로운 방",
+
+  characters: [
+    { id: "me",    name: "나",   color: "#3D4A5C", shape: "none",     pace: "normal" },
+    { id: "maru",  name: "마루", color: "#D9653B", shape: "square",   pace: "fast",   about: "모둠을 이끌어요. 발표를 잘하고 싶은 마음이 커요." },
+    { id: "narae", name: "나래", color: "#B8508F", shape: "triangle", pace: "fast",   about: "마루와 친해요. 분위기에 맞춰 잘 웃어요." },
+    { id: "hanul", name: "한울", color: "#2F8F83", shape: "circle",   pace: "slow",   about: "말이 적어요. 대부분 읽기만 해요." },
+    { id: "dasom", name: "다솜", color: "#6B62C9", shape: "hexagon",  pace: "slow",   about: "준비가 느린 편이에요. 열심히 하지만 연습에서 실수가 있었어요." }
+  ],
+
+  rooms: {
+    main: { name: "4모둠",      members: ["maru", "narae", "hanul", "dasom", "me"] },
+    side: { name: "진짜 4모둠", members: ["maru", "narae", "hanul", "me"] }
+  },
+
+  start: "intro",
+
+  nodes: [
+
+    /* ───────── 장면 1 · 저녁 ───────── */
+
+    { id: "intro", type: "narration",
+      lines: [
+        "모레는 4모둠이 발표하는 날이에요.",
+        "오늘 낮 연습에서 {dasom:은는} 자기 부분을 읽다가 여러 번 틀렸어요.",
+        "그날 저녁, 모둠 대화방에 말이 올라오기 시작해요."
+      ],
+      next: "s1" },
+
+    { id: "s1", type: "chat", room: "main", time: "저녁 8:02", phase: "evening",
+      events: [
+        { from: "maru",  text: "얘들아 발표 모레인 거 알지" },
+        { from: "maru",  text: "오늘 연습해 보니까 좀 걱정됨" },
+        { from: "narae", text: "ㅇㅇ 우리 세 번째 순서래" },
+        { from: "narae", text: "벌써 떨려ㅋㅋ" },
+        { from: "dasom", text: "미안ㅠ 내 부분 자료 조금만 더 걸릴 것 같아", delay: 1200, typing: 3200 },
+        { from: "dasom", text: "내일까지는 꼭 할게!", typing: 1800 },
+        { read: 4, pace: "fast" },
+        { ghost: "maru", ms: 1800 },
+        { from: "maru",  text: "…알겠어", delay: 1500, typing: 1200 },
+        { read: 4, pace: "fast" },
+        { silence: 6000 },
+        { thought: "아무도 답을 안 하네." },
+        { ghost: "dasom", ms: 2500 },
+        { silence: 3000 },
+        { invite: "side", from: "maru" }
+      ],
+      teacherTip: {
+        ask: "방이 조용해졌어요. 지금 이 방의 분위기는 어떤가요?",
+        expect: ["어색해요", "다들 화난 것 같아요", "{dasom:이}가 눈치 볼 것 같아요"]
+      },
+      next: "t1" },
+
+    { id: "t1", type: "thought", text: "…{dasom:이}만 없네.", next: "c1" },
+
+    { id: "c1", type: "choice", key: "c1",
+      bookmark: "초대를 받은 순간",
+      prompt: "초대를 받았다. 나는?",
+      options: [
+        { id: "a", label: "“ㅇㅋ 좋아!” 하고 들어간다",          stance: -1, next: "r1a" },
+        { id: "b", label: "아무 말 없이 들어가 본다",             stance:  0, next: "r1b" },
+        { id: "c", label: "“{dasom:이}는 왜 빼?” 하고 묻는다",   stance: +1, next: "r1c" }
+      ],
+      teacherTip: {
+        ask: "실제라면 어떻게 할 것 같은지 솔직하게 골라 보세요. 왜 그렇게 골랐나요?",
+        expect: ["초대받았는데 안 들어가기 어려워요", "일단 무슨 방인지 궁금해요", "물어보면 분위기가 이상해질까 봐 걱정돼요"]
+      } },
+
+    { id: "r1a", type: "chat", room: "side", time: "저녁 8:11", phase: "evening",
+      events: [
+        { system: "{maru} 님이 방을 만들었습니다." },
+        { from: "me",    text: "ㅇㅋ 좋아!" },
+        { from: "narae", text: "오 새 방이다ㅋㅋ" },
+        { from: "maru",  text: "ㅇㅇ 여기서 편하게 얘기하자" },
+        { read: 3, pace: "fast" }
+      ],
+      next: "s2" },
+
+    { id: "r1b", type: "chat", room: "side", time: "저녁 8:11", phase: "evening",
+      events: [
+        { system: "{maru} 님이 방을 만들었습니다." },
+        { from: "narae", text: "오 새 방이다ㅋㅋ" },
+        { from: "maru",  text: "다 들어왔네. 여기서 편하게 얘기하자" },
+        { read: 3, pace: "fast" },
+        { thought: "일단 보기만 하자." }
+      ],
+      next: "s2" },
+
+    { id: "r1c", type: "chat", room: "side", time: "저녁 8:11", phase: "evening",
+      events: [
+        { system: "{maru} 님이 방을 만들었습니다." },
+        { from: "me",    text: "{dasom:이}는 왜 빼?" },
+        { silence: 2500 },
+        { from: "maru",  text: "걔 있으면 답답하잖아" },
+        { from: "maru",  text: "발표 끝날 때까지만이야" },
+        { from: "narae", text: "ㅇㅇ 잠깐만 쓰는 방이야" },
+        { thought: "잠깐이라는데… 괜찮은 걸까." }
+      ],
+      next: "s2" },
+
+    /* ───────── 장면 2 · 밤 ───────── */
+
+    { id: "s2", type: "chat", room: "side", time: "밤 9:14", phase: "night",
+      events: [
+        { from: "maru",  text: "나 이번 발표 진짜 잘하고 싶거든" },
+        { from: "maru",  text: "근데 오늘 연습 때 솔직히 좀 답답했어" },
+        { from: "narae", text: "ㅇㅈ… 좀 오래 걸리긴 했어" },
+        { from: "maru",  text: "{dasom:이} 읽을 때 계속 이랬잖아" },
+        { id: "mimic", from: "maru", text: "“어… 우리 모둠이 조사한 것은… 어… 잠깐만… 어디였더라…”", typing: 2600 },
+        { from: "narae", text: "ㅋㅋㅋㅋㅋ 똑같아", typing: 500 },
+        { react: "mimic", from: "narae" },
+        { from: "maru",  text: "{hanul:이}도 봤지?" },
+        { read: 3, pace: "fast" },
+        { silence: 5000 },
+        { thought: "{hanul:이}는 읽기만 하네." }
+      ],
+      next: "p2" },
+
+    { id: "p2", type: "pause",
+      question: "지금 {hanul:이}는 무슨 생각을 하고 있을까요?",
+      teacherTip: {
+        ask: "아무 말도 안 하는 {hanul:이}를, {maru:은는} 어떻게 받아들이고 있을까요?",
+        expect: ["웃기긴 한데 좀 미안할 것 같아요", "말하면 분위기가 깨질까 봐 가만히 있어요", "누가 먼저 말해 주면 좋겠다고 생각해요"]
+      },
+      next: "c2" },
+
+    { id: "c2", type: "choice", key: "c2",
+      bookmark: "흉내 내는 말이 올라온 순간",
+      prompt: "흉내 내는 말이 올라왔다. 나는?",
+      options: [
+        { id: "b", label: "읽기만 한다",                          stance:  0, next: "r2b" },
+        { id: "c", label: "“이건 좀 심한 것 같아”라고 보낸다",   stance: +1, next: "r2c" },
+        { id: "a", label: "웃는 표시를 누른다",                   stance: -1, next: "r2a" }
+      ],
+      teacherTip: {
+        ask: "웃는 표시 하나, 읽기만 하는 것. 이 방에서는 각각 어떤 뜻으로 읽힐까요?",
+        expect: ["웃는 표시는 '나도 재밌어'로 보여요", "읽기만 하면 괜찮다는 뜻으로 보일 수 있어요", "한마디 하려면 용기가 필요해요"]
+      } },
+
+    { id: "r2a", type: "chat", room: "side", time: "밤 9:16", phase: "night",
+      events: [
+        { react: "mimic", from: "me" },
+        { from: "maru",  text: "ㅋㅋㅋ 그치" },
+        { thought: "웃는 표시 하나쯤은 괜찮겠지." }
+      ],
+      next: "s2end" },
+
+    { id: "r2b", type: "chat", room: "side", time: "밤 9:16", phase: "night",
+      events: [
+        { silence: 3000 },
+        { from: "narae", text: "다들 자나ㅋㅋ" },
+        { read: 3, pace: "fast" },
+        { thought: "나는 그냥 본 것뿐이야." }
+      ],
+      next: "s2end" },
+
+    { id: "r2c", type: "chat", room: "side", time: "밤 9:16", phase: "night",
+      events: [
+        { from: "me",    text: "이건 좀 심한 것 같아" },
+        { silence: 3500 },
+        { from: "narae", text: "에이 장난이잖아ㅋㅋ" },
+        { from: "maru",  text: "…그냥 답답해서 그런 거야" },
+        { ghost: "hanul", ms: 2500 },
+        { thought: "방이 조용해졌다. 괜히 말했나." }
+      ],
+      next: "s2end" },
+
+    { id: "s2end", type: "chat", room: "side", time: "밤 9:20", phase: "night",
+      events: [
+        { from: "maru",  text: "암튼 연습은 내일 점심시간에 하자" },
+        { from: "narae", text: "ㅇㅋ" },
+        { read: 3, pace: "fast" },
+        { from: "maru",  text: "{dasom:이}한테는 내일 학교에서 말하면 되지" },
+        { thought: "「{room:main}」 방에는 아무도 연습 시간을 올리지 않았다." }
+      ],
+      next: "s3" },
+
+    /* ───────── 장면 3 · 다음 날 아침 ───────── */
+
+    { id: "s3", type: "chat", room: "main", time: "다음 날 아침 7:50", phase: "morning",
+      events: [
+        { from: "dasom", text: "자료 다 했어!!", typing: 1500 },
+        { from: "dasom", text: "오늘 연습 몇 시에 해?", typing: 1800 },
+        { read: 4, pace: "slow" },
+        { silence: 5000 },
+        { from: "dasom", text: "?", delay: 1000, typing: 800 },
+        { read: 4, pace: "slow" },
+        { silence: 4000 },
+        { notify: "side", from: "narae", text: "답하지 말자ㅋㅋ" },
+        { thought: "다들 읽었는데 아무도 답을 안 한다." }
+      ],
+      next: "p3" },
+
+    { id: "p3", type: "pause",
+      question: "숫자만 올라가는 화면을 보는 {dasom:이}의 마음은 어떨까요?",
+      teacherTip: {
+        ask: "읽은 사람은 넷인데 답은 없어요. {dasom:은는} 이 숫자를 어떻게 읽을까요?",
+        expect: ["내가 뭘 잘못했나 싶어요", "일부러 안 하는 것 같아서 무서워요", "다시 물어보기도 겁나요"]
+      },
+      next: "c3" },
+
+    { id: "c3", type: "choice", key: "c3",
+      bookmark: "아무도 답하지 않던 아침",
+      prompt: "아무도 답하지 않는다. 나는?",
+      options: [
+        { id: "c", label: "「{room:main}」 방에 “점심시간에 해. 같이 연습하자”라고 답한다", stance: +1, next: "r3c" },
+        { id: "a", label: "「{room:side}」 방에 “ㅇㅇ”이라고 보낸다",                     stance: -1, next: "r3a" },
+        { id: "b", label: "나도 답하지 않는다",                                           stance:  0, next: "r3b" }
+      ],
+      teacherTip: {
+        ask: "다들 가만히 있을 때 혼자 답하는 건 왜 어려울까요?",
+        expect: ["나만 튀는 것 같아요", "누가 대신 답해 주겠지 싶어요", "친구들이 뭐라고 할까 봐요"]
+      } },
+
+    { id: "r3a", type: "chat", room: "side", time: "아침 7:53", phase: "morning",
+      events: [
+        { from: "me",    text: "ㅇㅇ" },
+        { from: "narae", text: "ㅋㅋㅋ" },
+        { thought: "「{room:main}」 방은 아직도 조용하다." }
+      ],
+      next: "route" },
+
+    { id: "r3b", type: "chat", room: "main", time: "아침 7:53", phase: "morning",
+      events: [
+        { ghost: "dasom", ms: 3000 },
+        { silence: 3000 },
+        { thought: "누가 답해 주겠지." }
+      ],
+      next: "route" },
+
+    { id: "r3c", type: "chat", room: "main", time: "아침 7:53", phase: "morning",
+      events: [
+        { from: "me",    text: "점심시간에 해. 같이 연습하자" },
+        { from: "dasom", text: "아 점심시간이구나!", typing: 1200 },
+        { from: "dasom", text: "알려 줘서 고마워" },
+        { notify: "side", from: "narae", text: "어 답했네" }
+      ],
+      next: "route" },
+
+    /* ───────── 결말 정하기: 세 선택의 합 ───────── */
+
+    { id: "route", type: "route",
+      cases: [
+        { max: -1,         next: "a1" },   // 같이 웃은 방
+        { min: 0, max: 1,  next: "b1" },   // 조용한 방
+        { min: 2,          next: "l1" }    // 한 줄이 바꾼 방
+      ] },
+
+    /* ───────── 결말 ① 같이 웃은 방 ───────── */
+
+    { id: "a1", type: "chat", room: "side", time: "그날 오후 4:40", phase: "day",
+      events: [
+        { from: "narae", text: "얘들아 어떡해" },
+        { from: "narae", text: "나 어제 웃기다고 3반 친구한테 이 방 화면 보여 줬거든" },
+        { from: "narae", text: "근데 걔가 그걸 {dasom:이}한테 보여 줬대" },
+        { from: "maru",  text: "뭐??" },
+        { read: 3, pace: "fast" },
+        { silence: 3000 }
+      ],
+      next: "a2" },
+
+    { id: "a2", type: "chat", room: "main", time: "그날 오후 4:52", phase: "day",
+      events: [
+        { from: "dasom", text: "나 그 방 화면 봤어", typing: 2800 },
+        { read: 4, pace: "fast" },
+        { silence: 4000 },
+        { ghost: "dasom", ms: 3000 },
+        { leave: "dasom" },
+        { silence: 4000 }
+      ],
+      next: "a3" },
+
+    { id: "a3", type: "narration",
+      lines: [
+        "다음 날, 발표하는 날.",
+        "{dasom:이}의 자리는 비어 있었어요."
+      ],
+      next: "a4" },
+
+    { id: "a4", type: "chat", room: "side", time: "발표 날 저녁 6:30", phase: "evening",
+      events: [
+        { from: "maru",  text: "…이렇게까지 될 줄은 몰랐는데", typing: 3000 },
+        { from: "narae", text: "나도… 그냥 장난이었는데" },
+        { read: 3, pace: "slow" },
+        { silence: 4000 }
+      ],
+      next: "endA" },
+
+    { id: "endA", type: "ending", key: "laugh", title: "같이 웃은 방",
+      question: "이 결말을 만든 것은 누구의 어떤 선택이었을까요?",
+      teacherTip: {
+        ask: "한 사람의 선택이었을까요, 여러 선택이 쌓인 걸까요?",
+        expect: ["방을 따로 만든 것", "같이 웃은 것", "아무도 그만하자고 안 한 것"]
+      } },
+
+    /* ───────── 결말 ② 조용한 방 ───────── */
+
+    { id: "b1", type: "narration",
+      lines: [
+        { onlyIf: { c3: [-1, 0] }, text: "{dasom:은는} 학교에 와서야 연습 시간을 알았어요." },
+        "다음 날, 발표는 별일 없이 끝났어요."
+      ],
+      next: "b2" },
+
+    { id: "b2", type: "chat", room: "main", time: "발표 날 저녁 6:30", phase: "evening",
+      events: [
+        { from: "maru",  text: "다들 수고했어" },
+        { from: "narae", text: "수고~~" },
+        { from: "dasom", text: "수고했어", typing: 2500 },
+        { read: 4, pace: "fast" },
+        { silence: 4000 }
+      ],
+      next: "b3" },
+
+    { id: "b3", type: "chat", room: "side", time: "발표 날 저녁 6:34", phase: "evening",
+      events: [
+        { from: "narae", text: "우리 발표 괜찮았지ㅋㅋ" },
+        { from: "maru",  text: "ㅇㅇ 생각보다 잘됨" },
+        { from: "narae", text: "이 방은 그냥 계속 쓰자" },
+        { from: "maru",  text: "ㅇㅋ" },
+        { read: 3, pace: "fast" }
+      ],
+      next: "b4" },
+
+    { id: "b4", type: "narration",
+      lines: [
+        "발표가 끝났지만 「{room:side}」 방은 그대로 남았어요.",
+        "그 뒤로 「{room:main}」 방에서 {dasom:이}의 말은 거의 올라오지 않았어요."
+      ],
+      next: "b5" },
+
+    { id: "b5", type: "thought",
+      variants: [
+        { onlyIf: { spoke: false }, text: "나는 아무것도 안 했는데." },
+        { onlyIf: { spoke: true },  text: "말은 했는데. 그걸로 충분했을까." }
+      ],
+      next: "endB" },
+
+    { id: "endB", type: "ending", key: "quiet", title: "조용한 방",
+      question: "이 결말을 만든 것은 누구의 어떤 선택이었을까요?",
+      teacherTip: {
+        ask: "아무 일도 없었던 걸까요? {dasom:이}에게도 그랬을까요?",
+        expect: ["아무도 나쁜 말은 안 했어요", "그런데 {dasom:이}는 혼자였어요", "가만히 있는 것도 선택이었어요"]
+      } },
+
+    /* ───────── 결말 ③ 한 줄이 바꾼 방 ───────── */
+
+    { id: "l1", type: "chat", room: "side", time: "아침 7:58", phase: "morning",
+      events: [
+        { ghost: "hanul", ms: 3000 },
+        { silence: 1500 },
+        { from: "hanul", text: "저기", typing: 2500 },
+        { from: "hanul", text: "어제부터 말하고 싶었는데", typing: 2500 },
+        { from: "hanul", text: "나도 그렇게 생각했어" },
+        { from: "hanul", text: "{dasom:이}만 빼고 얘기하는 거 좀 그래" },
+        { read: 3, pace: "fast" },
+        { silence: 5000 },
+        { from: "narae", text: "…사실 나도 좀 미안하긴 했어" },
+        { ghost: "maru", ms: 2500 },
+        { from: "maru",  text: "…미안, 내가 좀 심했다", typing: 3000 },
+        { from: "maru",  text: "발표 잘하고 싶어서 그랬는데, 이건 아닌 것 같다" }
+      ],
+      teacherTip: {
+        ask: "{hanul:은는} 왜 이제야 말할 수 있었을까요?",
+        expect: ["먼저 말한 사람이 있어서요", "혼자가 아니라는 걸 알아서요", "같은 생각이었는데 용기가 없었어요"]
+      },
+      next: "l2" },
+
+    { id: "l2", type: "chat", room: "main", time: "아침 8:05", phase: "morning",
+      events: [
+        { from: "maru",  text: "{dasom:아야} 답 늦어서 미안" },
+        { from: "maru",  text: "연습은 점심시간에 하자, 다 같이" },
+        { from: "hanul", text: "나도 자료 같이 볼게" },
+        { from: "dasom", text: "고마워, 점심시간에 봐!", typing: 1500 },
+        { read: 4, pace: "fast" }
+      ],
+      next: "l3" },
+
+    { id: "l3", type: "narration",
+      lines: [ "「{room:side}」 방에는 그 뒤로 새 말이 올라오지 않았어요." ],
+      next: "endL" },
+
+    { id: "endL", type: "ending", key: "line", title: "한 줄이 바꾼 방",
+      question: "이 결말을 만든 것은 누구의 어떤 선택이었을까요?",
+      teacherTip: {
+        ask: "첫 한 줄 다음에 어떤 일이 이어졌나요?",
+        expect: ["{hanul:이}가 따라 말했어요", "{narae}도 마음을 말했어요", "{maru:이}가 사과했어요"]
+      } }
+  ],
+
+  /* ───────── 다솜의 화면 (결말 뒤, 약 40초) ───────── */
+  /* 같은 이틀을 다솜의 휴대폰으로 다시 봐요. 다솜에게는 「4모둠」 방 하나뿐이에요. */
+
+  otherSide: {
+    who: "dasom",
+    title: "{dasom:이}의 화면",
+    lead: "같은 이틀을 {dasom:이}의 휴대폰으로 다시 봐요.",
+    room: "main",
+    events: [
+      { clock: "저녁 8:02", phase: "evening" },
+      { from: "maru",  text: "오늘 연습해 보니까 좀 걱정됨" },
+      { draft: "미안 내가 너무 많이 틀렸지" },
+      { from: "dasom", text: "미안ㅠ 내 부분 자료 조금만 더 걸릴 것 같아" },
+      { from: "dasom", text: "내일까지는 꼭 할게!" },
+      { read: 4, pace: "fast" },
+      { from: "maru",  text: "…알겠어" },
+      { draft: "혹시 화났어?" },
+      { silence: 2500 },
+
+      { clock: "밤 9:14", phase: "night" },
+      { silence: 3000 },
+      { draft: "다들 뭐 해?" },
+
+      { clock: "다음 날 아침 7:50", phase: "morning" },
+      { from: "dasom", text: "자료 다 했어!!" },
+      { from: "dasom", text: "오늘 연습 몇 시에 해?" },
+      { read: 4, pace: "slow" },
+      { silence: 3000 },
+      { from: "dasom", text: "?" },
+      { read: 4, pace: "slow" },
+      { draft: "내가 뭐 잘못했어?" },
+      { silence: 3000 },
+
+      { onlyIf: { c3: [1] }, from: "me", text: "점심시간에 해. 같이 연습하자" },
+      { onlyIf: { c3: [1], ending: ["laugh", "quiet"] }, from: "dasom", text: "알려 줘서 고마워" },
+      { onlyIf: { ending: ["line"] }, from: "maru",  text: "{dasom:아야} 답 늦어서 미안" },
+      { onlyIf: { ending: ["line"] }, from: "maru",  text: "연습은 점심시간에 하자, 다 같이" },
+      { onlyIf: { ending: ["line"] }, from: "dasom", text: "고마워, 점심시간에 봐!" }
+    ],
+    pause: {
+      question: "같은 이틀이 {dasom:이}의 화면에서는 어떻게 달라 보였나요?",
+      teacherTip: {
+        ask: "우리 화면에는 있었는데 {dasom:이}의 화면에는 없던 것은 무엇인가요?",
+        expect: ["새 방이 안 보여요", "숫자만 올라가요", "썼다가 지운 말이 많아요"]
+      }
+    }
+  },
+
+  /* ───────── 되감기 ───────── */
+  rewind: {
+    question: "한 군데로 돌아갈 수 있다면 어디로 갈까요?",
+    after: "그 선택 하나로 이야기는 이렇게 달라졌어요."
+  }
+}
+];
+</script>
+
+<style>
+  body { margin: 0; font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+         background: #F4F1EA; color: #2B2F36; line-height: 1.6; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  .sub { color: #6B7280; margin: 0 0 24px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px 22px; margin: 14px 0; border: 1px solid #E4DFD3; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: #2B2F36; color: #fff; margin-right: 8px; }
+  .tag.soft { background: #E9E4D8; color: #4B5563; }
+  .id { color: #9CA3AF; font-size: 13px; }
+  .line { margin: 6px 0; font-size: 18px; }
+  .who { font-weight: 700; margin-right: 8px; }
+  .stage { color: #8A8F98; font-size: 15px; margin: 6px 0; }
+  .thought { font-style: italic; color: #4B5563; }
+  .opt { margin: 6px 0; font-size: 18px; }
+  .tip { font-size: 15px; color: #6B7280; border-top: 1px dashed #D9D3C5; margin-top: 12px; padding-top: 10px; }
+  .cond { font-size: 13px; color: #9A6B00; background: #FFF4D6; border-radius: 6px; padding: 0 6px; margin-right: 6px; }
+  .note { background: #FFF8E1; border: 1px solid #F0DFA8; border-radius: 12px; padding: 14px 18px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+/* ── 1단계 임시 화면: 대본 읽어 보기 (2단계에서 실제 수업 화면으로 바뀝니다) ── */
+const EP = EPISODES[0];
+const CH = Object.fromEntries(EP.characters.map(c => [c.id, c]));
+
+function hasFinal(word) {
+  const code = word.charCodeAt(word.length - 1) - 0xAC00;
+  return code >= 0 && code <= 11171 && code % 28 !== 0;
+}
+const JOSA = { "은는": ["은", "는"], "이가": ["이", "가"], "을를": ["을", "를"], "와과": ["과", "와"],
+               "아야": ["아", "야"], "이": ["이", ""], "이랑": ["이랑", "랑"] };
+function fill(text) {
+  return text.replace(/\{(\w+)(?::([^}]+))?\}/g, (all, key, arg) => {
+    if (key === "room") return EP.rooms[arg] ? EP.rooms[arg].name : all;
+    const c = CH[key];
+    if (!c) return all;
+    if (!arg) return c.name;
+    const pair = JOSA[arg];
+    return pair ? c.name + (hasFinal(c.name) ? pair[0] : pair[1]) : all;
+  });
+}
+
+const esc = s => s.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
+const sec = ms => (ms / 1000) + "초";
+const STANCE = { "-1": "따라가기 −1", "0": "가만히 있기 0", "1": "말하기 +1" };
+const ENDING = { laugh: "같이 웃은 방", quiet: "조용한 방", line: "한 줄이 바꾼 방" };
+
+function condText(c) {
+  if (!c) return "";
+  const parts = [];
+  for (const k in c) {
+    if (k === "spoke") parts.push(c[k] ? "한 번이라도 말했을 때" : "한 번도 말하지 않았을 때");
+    else if (k === "ending") parts.push(c[k].map(e => ENDING[e]).join("·") + " 결말일 때");
+    else parts.push("갈림길 " + k.slice(1) + "에서 " + c[k].map(s => STANCE[s]).join(" 또는 ") + "일 때");
+  }
+  return '<span class="cond">' + parts.join(", ") + "만</span>";
+}
+
+function eventHtml(e) {
+  const cond = condText(e.onlyIf);
+  if (e.from) {
+    const c = CH[e.from];
+    return `<div class="line">${cond}<span class="who" style="color:${c.color}">${esc(c.name)}</span>${esc(fill(e.text))}</div>`;
+  }
+  let t = "";
+  if (e.silence) t = `… 침묵 ${sec(e.silence)} …`;
+  else if (e.read) t = `읽음 숫자가 ${e.pace === "slow" ? "천천히" : "빠르게"} ${e.read}까지 올라감`;
+  else if (e.ghost) t = `${CH[e.ghost].name}: ‘쓰는 중’이 떴다가 사라짐`;
+  else if (e.react) t = `${CH[e.from || "me"].name}: 웃는 표시를 누름`;
+  else if (e.notify) t = `[알림 · 「${EP.rooms[e.notify].name}」] ${CH[e.from].name}: ${fill(e.text)}`;
+  else if (e.invite) t = `[알림] ${CH[e.from].name} 님이 「${EP.rooms[e.invite].name}」 방에 초대했습니다. (방 인원 ${EP.rooms[e.invite].members.length}명)`;
+  else if (e.leave) t = `${CH[e.leave].name} 님이 나갔습니다.`;
+  else if (e.system) t = fill(e.system);
+  else if (e.clock) t = `— ${e.clock} —`;
+  else if (e.draft) t = `(입력 칸에 썼다가 지움) “${fill(e.draft)}”`;
+  else if (e.thought) return `<div class="line thought">${cond}나의 속마음: ${esc(fill(e.thought))}</div>`;
+  return `<div class="stage">${cond}${esc(t)}</div>`;
+}
+function eventLine(e) {            // react/notify도 from을 갖고 있어서 메시지와 구분
+  if (e.text && e.from && !e.notify) return eventHtml(e);
+  const copy = Object.assign({}, e); const from = copy.from; delete copy.from;
+  if (e.react) return `<div class="stage">${CH[from].name}: 웃는 표시를 누름</div>`;
+  if (e.notify) return `<div class="stage">[알림 · 「${EP.rooms[e.notify].name}」] ${CH[from].name}: ${esc(fill(e.text))}</div>`;
+  if (e.invite) return `<div class="stage">[알림] ${CH[from].name} 님이 「${EP.rooms[e.invite].name}」 방에 초대했습니다. (방 인원 ${EP.rooms[e.invite].members.length}명)</div>`;
+  return eventHtml(copy);
+}
+function tipHtml(tip) {
+  if (!tip) return "";
+  return `<div class="tip"><b>선생님 도움말</b> · ${esc(fill(tip.ask))}<br>예상 답: ${tip.expect.map(x => esc(fill(x))).join(" / ")}</div>`;
+}
+function nodeHtml(n) {
+  const head = `<span class="id">${n.id}</span>`;
+  if (n.type === "chat") {
+    const room = EP.rooms[n.room];
+    return `<div class="card"><span class="tag">대화</span><b>「${room.name}」 (${room.members.length}명) · ${n.time}</b> ${head}
+      ${n.events.map(eventLine).join("")}${tipHtml(n.teacherTip)}</div>`;
+  }
+  if (n.type === "narration")
+    return `<div class="card"><span class="tag soft">장면 설명</span>${head}${n.lines.map(l =>
+      `<div class="line">${typeof l === "string" ? esc(fill(l)) : condText(l.onlyIf) + esc(fill(l.text))}</div>`).join("")}</div>`;
+  if (n.type === "thought") {
+    const list = n.variants || [{ text: n.text }];
+    return `<div class="card"><span class="tag soft">나의 속마음</span>${head}${list.map(v =>
+      `<div class="line thought">${condText(v.onlyIf)}${esc(fill(v.text))}</div>`).join("")}</div>`;
+  }
+  if (n.type === "pause")
+    return `<div class="card"><span class="tag">멈춤 질문</span>${head}<div class="line"><b>${esc(fill(n.question))}</b></div>${tipHtml(n.teacherTip)}</div>`;
+  if (n.type === "choice")
+    return `<div class="card"><span class="tag">갈림길 ${n.key.slice(1)}</span>${head}<div class="line"><b>${esc(fill(n.prompt))}</b></div>
+      ${n.options.map(o => `<div class="opt">▸ ${esc(fill(o.label))} <span class="id">(${STANCE[o.stance]} → ${o.next})</span></div>`).join("")}${tipHtml(n.teacherTip)}</div>`;
+  if (n.type === "route")
+    return `<div class="card"><span class="tag soft">결말 정하기</span>${head}<div class="stage">세 선택의 합: −1 이하 → 같이 웃은 방 / 0~1 → 조용한 방 / 2 이상 → 한 줄이 바꾼 방</div></div>`;
+  if (n.type === "ending")
+    return `<div class="card"><span class="tag">결말 · ${esc(n.title)}</span>${head}<div class="line"><b>${esc(fill(n.question))}</b></div>${tipHtml(n.teacherTip)}</div>`;
+  return "";
+}
+
+const o = EP.otherSide;
+document.getElementById("app").innerHTML = `
+  <h1>단톡방에서 생긴 일 · 에피소드 1 「${EP.title}」</h1>
+  <p class="sub">1단계 · 대본 확인용 화면이에요. 대사와 수위를 확인한 뒤에 수업 화면을 만들어요.</p>
+  <div class="card"><span class="tag soft">인물</span>${EP.characters.filter(c => c.id !== "me").map(c =>
+    `<div class="line"><span class="who" style="color:${c.color}">${c.name}</span>${c.about}</div>`).join("")}
+    <div class="line"><span class="who">나</span>시점 인물. 이름과 얼굴이 없어요.</div></div>
+  ${EP.nodes.map(nodeHtml).join("")}
+  <div class="card"><span class="tag">다솜의 화면</span><b>${esc(fill(o.lead))}</b>
+    ${o.events.map(eventLine).join("")}</div>
+  <div class="card"><span class="tag">멈춤 질문</span><div class="line"><b>${esc(fill(o.pause.question))}</b></div>${tipHtml(o.pause.teacherTip)}</div>
+  <div class="card"><span class="tag">되감기</span><div class="line"><b>${esc(EP.rewind.question)}</b></div>
+    ${EP.nodes.filter(n => n.type === "choice").map(n => `<div class="opt">▸ ${esc(n.bookmark)}</div>`).join("")}</div>`;
+</script>
+</body>
+</html>
