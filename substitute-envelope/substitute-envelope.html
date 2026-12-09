@@ -113,7 +113,9 @@ a{color:var(--blue);text-underline-offset:3px}
 .home-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 20px 8px;text-align:center}
 .env-wrap{width:min(500px,82vw,48vh);position:relative}
 .home-mid.has-alerts .env-wrap{width:min(430px,82vw,40vh)}
-.env-wrap.full{margin-top:-7vh}
+.home-mid:not(.has-alerts) .env-wrap.full{margin-top:-7vh}
+.env-wrap{pointer-events:none}
+.home-cards{position:relative;z-index:2}
 .env-wrap svg{width:100%;height:auto;display:block;overflow:visible}
 .env-msg{font-size:22px;font-weight:800}
 .env-sub{font-size:17px;color:var(--ink-soft);margin-top:-8px}
@@ -181,7 +183,7 @@ a{color:var(--blue);text-underline-offset:3px}
 .field .warn{font-size:16px;font-weight:700;color:#fff;background:var(--stamp);border-radius:8px;padding:5px 12px;margin-top:6px;animation:rise .3s}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .chips::before{content:"보기";font-size:14px;font-weight:700;color:var(--ink-soft);align-self:center;margin-right:2px}
-.chips.plain::before{content:none}
+.chips.nolab::before{content:none}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.25em .85em;font-size:16px;font-weight:600;line-height:1.4;text-align:left;transition:background .3s,border-color .3s,transform .3s}
 .chip:hover{border-color:var(--accent);background:var(--accent-tint);transform:translateY(-1px)}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -324,7 +326,7 @@ body[data-view="sub"],body[data-view="memo"],body[data-view="seat"]{background:#
 .tri button{border:0;background:#fff;padding:.3em .8em;font-weight:700;font-size:17px}
 .tri button + button{border-left:1.5px solid #9db3a8}
 .tri button[aria-pressed="true"]{background:#1f3d33;color:#fff}
-.seat-big{max-width:1500px;margin:0 auto;padding:24px}
+.seat-big{max-width:1500px;margin:0 auto;padding:24px;--seat-row:clamp(48px,9vh,110px)}
 .seat-big .seatmap{font-size:20px;border-width:2px;padding:18px;gap:12px;min-height:70vh;background:#fff}
 .seat-big .sm-seat{font-size:clamp(20px,2vw,34px);border-width:2px;border-radius:10px}
 .seat-big .sm-grid{gap:8px !important}
@@ -407,7 +409,7 @@ body[data-view="letter"]{background:radial-gradient(ellipse at 50% 30%,#fff3df,#
 .letterv .bar{align-self:stretch;display:flex;justify-content:space-between;gap:10px}
 .letter-paper{width:min(1100px,92vw);background:#fffdf6;border-radius:8px;padding:5vh 5vw 4.4vh;box-shadow:0 30px 60px rgba(120,70,20,.25), 0 2px 0 #fff inset;position:relative;animation:rise .6s;
   background-image:repeating-linear-gradient(transparent 0 calc(2.1em - 2px), #ecd9bd calc(2.1em - 2px) 2.1em);background-size:100% 2.1em;background-position:0 5vh;
-  font-size:clamp(24px,2.5vw,46px);line-height:2.1em}
+  font-size:clamp(22px,min(2.5vw,3.6vh),46px);line-height:2.1em}
 .letter-paper .to{font-weight:800}
 .letter-paper .txt{white-space:pre-wrap;font-weight:600}
 .letter-paper .from{text-align:right;font-weight:800}
@@ -1630,9 +1632,11 @@ function slidesOf(id, st) {
       { h: '이어 쓰는 이야기', html: `<p>첫 문장 하나로 시작해요.<br>${b === 1 ? '짝과' : '모둠 친구들이'} <b>한 문장씩</b> 이어 써서 이야기를 완성해요.</p>${ol(['첫 문장을 뽑아요', '한 문장씩 이어 써요', '끝 문장과 제목을 지어요', '이야기를 읽어 줘요'])}` },
       { h: '이어 쓰기 약속', html: ul(['한 사람이 <b>한 문장</b>만 써요.', '앞 문장과 <b>이어지게</b> 써요.', '친구가 쓴 문장은 고치지 않아요.', `${turn}분이 지나면 종이를 ${b === 1 ? '짝에게' : '오른쪽 친구에게'} 넘겨요.`]) },
       { h: '첫 문장을 뽑아요', pick: true },
-      { h: '한 문장씩 이어 써요', min: turn, repeat: true, html: `<p><b>${turn}분</b>마다 종이를 넘겨요. 받은 종이를 처음부터 읽고, 한 문장을 이어 써요.</p><p class="box">이야기가 막히면 이렇게 시작해 봐요.<br>“그때 갑자기…” · “그런데 알고 보니…” · “다음 날 아침…”</p>` },
+      { h: '한 문장씩 이어 써요', min: turn, repeat: true, html: `<p><b>${turn}분</b>마다 종이를 넘겨요. 받은 종이를 처음부터 읽고, 한 문장을 이어 써요.</p>${b === 3
+        ? `<p class="box"><b>도전 과제</b> 이야기 안에 꼭 넣어 봐요.<br>① 큰따옴표로 쓴 <b>대화</b> 한 번 · ② <b>소리나 냄새</b>를 나타낸 말 한 번 · ③ 아무도 예상 못 한 <b>반전</b> 한 번</p>`
+        : `<p class="box">이야기가 막히면 이렇게 시작해 봐요.<br>“그때 갑자기…” · “그런데 알고 보니…” · “다음 날 아침…”</p>`}` },
       { h: '끝 문장과 제목', min: 3, html: `<p>종이가 처음 주인에게 돌아왔어요.</p>${ul(['이야기를 처음부터 읽어요.', '<b>마지막 문장</b>을 써서 이야기를 끝내요.', '이야기에 어울리는 <b>제목</b>을 지어요.'])}` },
-      { h: '이야기를 읽어 줘요', min: 7, html: `<p>${b === 1 ? '짝과 함께' : '모둠에서 한 편을 골라'} 반 친구들에게 읽어 줘요.</p><p class="box">듣는 친구들은 “가장 재미있었던 문장”을 하나씩 말해 줘요.</p>` },
+      { h: '이야기를 읽어 줘요', min: 7, html: `<p>${b === 1 ? '짝과 함께' : '모둠에서 한 편을 골라'} 반 친구들에게 읽어 줘요.</p><p class="box">${b === 3 ? '듣는 친구들은 도전 과제 세 가지를 찾아 말해 주고, “가장 재미있었던 문장”도 하나 골라 줘요.' : '듣는 친구들은 “가장 재미있었던 문장”을 하나씩 말해 줘요.'}</p>` },
     ];
   }
   // 숫자 퍼즐
@@ -1715,7 +1719,7 @@ function sheetAct4(st) {
     <div class="story-first"><b>첫 문장</b><div class="wl${b === 1 ? ' big' : ''}">${hl(2)}</div></div>
     <table class="grid story grow"><thead><tr><th style="width:12mm">차례</th><th>이어 쓴 문장</th><th style="width:26mm">쓴 사람</th></tr></thead>
       <tbody>${Array.from({ length: n }, (_, i) => `<tr><th>${i === n - 1 ? '끝' : i + 1}</th><td></td><td></td></tr>`).join('')}</tbody></table>
-    <p class="ws-ask">막히면: “그때 갑자기…” · “그런데 알고 보니…” · “다음 날 아침…”</p>
+    <p class="ws-ask">${b === 3 ? '도전 과제: □ 대화 한 번 &nbsp; □ 소리나 냄새를 나타낸 말 한 번 &nbsp; □ 반전 한 번' : '막히면: “그때 갑자기…” · “그런데 알고 보니…” · “다음 날 아침…”'}</p>
     ${wsFoot('4')}
   </div></section>`;
 }
@@ -1982,7 +1986,7 @@ const pressBtns = (path, list, cur, cls = 'chip') => list.map(([v, label]) => `<
 const CARD_BODY = {
   1: () => `
     <div class="inline">
-      <div class="field" style="flex:2"><span class="lab">학년</span><div class="chips plain">${pressBtns('cls.grade', [1, 2, 3, 4, 5, 6].map(n => [n, n + '학년']), state.cls.grade)}</div></div>
+      <div class="field" style="flex:2"><span class="lab">학년</span><div class="chips nolab">${pressBtns('cls.grade', [1, 2, 3, 4, 5, 6].map(n => [n, n + '학년']), state.cls.grade)}</div></div>
       ${field('cls.ban', '반', { ph: '예: 2', max: 6, hl: 'head', cls: 'narrow' })}
       ${field('cls.count', '학생 수', { ph: '예: 24', max: 3, hl: 'head', cls: 'narrow' })}
     </div>
@@ -2074,7 +2078,7 @@ const CARD_BODY = {
     ${field('mat.supplies', '학습지·색종이·여분 연필이 있는 곳', { ph: '예: 칠판 옆 서랍장', max: 70, hl: 'mat', opts: OPT.supplies })}
     ${field('mat.tv', 'TV와 컴퓨터 켜는 방법', { ph: '전원 버튼이 어디 있는지 적어요', max: 90, hl: 'mat', opts: OPT.tv, append: 1, area: 1, fixed: '비밀번호는 적지 마세요. 교무실에 문의하도록 안내해요.' })}
     <div class="field"><span class="lab">진도를 모를 때</span>
-      <div class="chips plain">${pressBtns('mat.unknown', [['pack', '‘보결 활동 팩’에서 골라 주세요 (추천)'], ['custom', '내가 직접 적을게요']], state.mat.unknown)}</div>
+      <div class="chips nolab">${pressBtns('mat.unknown', [['pack', '‘보결 활동 팩’에서 골라 주세요 (추천)'], ['custom', '내가 직접 적을게요']], state.mat.unknown)}</div>
       ${state.mat.unknown === 'custom' ? `<textarea class="inp" style="margin-top:8px" data-path="mat.custom" data-hl="mat" maxlength="110" rows="2" placeholder="예: 국어는 교과서 이어 읽기, 수학은 수학 익힘 풀기, 그 밖에는 독서">${esc(state.mat.custom)}</textarea>` : `<p class="hint">활동 팩은 준비 없이 바로 할 수 있는 1차시 활동 5종이에요. 인쇄 화면에서 활동지를 함께 뽑을 수 있어요.</p>`}
       <p class="warn" hidden></p></div>
     ${field('mat.todo', '오늘 할 일', { ph: '비워 두면 손으로 쓰는 빈칸으로 인쇄돼요', max: 160, hl: 'todo', opt: 1, area: 1, hint: '미리 인쇄해 두는 종이라서 <b>비워 두는 것이 기본</b>이에요. 늘 같은 일(예: 매일 아침 받아쓰기)이 있을 때만 적어요.' })}
@@ -2177,9 +2181,9 @@ function seatEditorHTML() {
         <button type="button" class="linkbtn" data-act="seat-clear">이름 모두 지우기</button></p>
       <p class="hint">칠판 앞줄 왼쪽(아이들이 칠판을 볼 때)부터 번호순으로 들어가요. 넣은 뒤 끌어서 옮겨요.</p></div>
     <div class="grid2">
-      <div class="field"><span class="lab">그리는 방향</span><div class="chips plain">${pressBtns('seat.board', [['bottom', '선생님이 보는 방향 (칠판이 아래)'], ['top', '아이들이 보는 방향 (칠판이 위)']], s.board)}</div></div>
-      <div class="field"><span class="lab">교사 책상 <span class="opt">그림에서</span></span><div class="chips plain">${pressBtns('seat.deskShown', [['left', '왼쪽'], ['center', '가운데(교탁)'], ['right', '오른쪽']], deskShown)}</div></div>
-      <div class="field"><span class="lab">출입문 <span class="opt">그림에서</span></span><div class="chips plain">${pressBtns('seat.doorShown', [['left', '왼쪽 벽'], ['right', '오른쪽 벽']], doorShown)}
+      <div class="field"><span class="lab">그리는 방향</span><div class="chips nolab">${pressBtns('seat.board', [['bottom', '선생님이 보는 방향 (칠판이 아래)'], ['top', '아이들이 보는 방향 (칠판이 위)']], s.board)}</div></div>
+      <div class="field"><span class="lab">교사 책상 <span class="opt">그림에서</span></span><div class="chips nolab">${pressBtns('seat.deskShown', [['left', '왼쪽'], ['center', '가운데(교탁)'], ['right', '오른쪽']], deskShown)}</div></div>
+      <div class="field"><span class="lab">출입문 <span class="opt">그림에서</span></span><div class="chips nolab">${pressBtns('seat.doorShown', [['left', '왼쪽 벽'], ['right', '오른쪽 벽']], doorShown)}
         <label class="check"><input type="checkbox" data-check="seat.doorFront" ${s.doorFront ? 'checked' : ''}>앞문</label><label class="check"><input type="checkbox" data-check="seat.doorBack" ${s.doorBack ? 'checked' : ''}>뒷문</label></div></div>
       <div class="field"><span class="lab">자리가 자주 바뀌나요?</span><label class="check"><input type="checkbox" data-check="seat.blank" ${s.blank ? 'checked' : ''}>빈 배치도로 인쇄 (이름은 손으로 써요)</label>
         <p class="hint">적어 둔 이름은 지워지지 않고, 인쇄할 때만 빈칸으로 나와요.</p></div>
@@ -2449,7 +2453,7 @@ function viewMemo() {
         <div class="rows"><div class="rowline"><b>결석</b>${inp('absent', '없으면 비워 두세요')}</div><div class="rowline"><b>조퇴</b>${inp('early', '')}</div><div class="rowline"><b>지각</b>${inp('late', '')}</div></div></div>
       <div class="panel"><h3>한 수업과 못 한 수업</h3><div class="lesson-rows">${lessons}</div></div>
       <div class="panel"><h3>잘한 일 <span class="opt" style="font-size:15px;font-weight:600;color:var(--ink-soft)">담임이 칭찬해 줄 수 있게</span></h3>${area('good', '예: 강다온이 전담실 가는 길을 잘 안내해 주었어요.')}</div>
-      <div class="panel"><h3>전달할 일</h3><div class="chips plain" style="margin:0 0 8px">${flag('fight', '다툼이 있었어요')}${flag('sick', '아팠던 학생이 있어요')}${flag('call', '받은 연락이 있어요')}</div>
+      <div class="panel"><h3>전달할 일</h3><div class="chips nolab" style="margin:0 0 8px">${flag('fight', '다툼이 있었어요')}${flag('sick', '아팠던 학생이 있어요')}${flag('call', '받은 연락이 있어요')}</div>
         ${area('pass', '누가, 무슨 일이 있었는지 짧게 적어 주세요.')}</div>
       <div class="panel"><h3>한마디</h3>${area('word', '담임 선생님께 남기실 말씀', 200)}
         <div class="rowline" style="margin-top:10px"><b>쓰신 분 <span style="font-weight:600;color:var(--ink-soft);font-size:15px">선택</span></b>${inp('by', '예: 3학년 1반 담임', 20)}</div></div>
