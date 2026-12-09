@@ -110,12 +110,12 @@ const MAKER_INSTA = 'ss__teacher';     // 인스타그램 아이디 (@ 없이)
 [hidden]{display:none!important}
 :root{
   --ink:#2B2440; --ink2:#4A4560; --cream:#FFF6E4; --paper:#FFFDF6;
-  --m1:#17A398; --m2:#0D7A72; --m3:#8FE3D6;          /* 우리 반 캡슐 기계 색 */
+  --m1:#2E9C8F; --m2:#1F756B; --m3:#A6DDD3; --m4:#DCEDE8;          /* 우리 반 캡슐 기계 색 */
   --t-normal:#1F6FC4; --t-sparkle:#F2A900; --t-praise:#E0577F;
   --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;
 }
-body.bin-personal{ --m1:#F0714B; --m2:#B8451F; --m3:#FFC2A8 } /* 개인 캡슐 기계 색 */
-html,body{height:100%;overflow:hidden;background:#FFEFC9;font-family:var(--font);color:var(--ink);
+body.bin-personal{ --m1:#E8775A; --m2:#B9533A; --m3:#F8C6B5; --m4:#F8E4DA } /* 개인 캡슐 기계 색 */
+html,body{height:100%;overflow:hidden;background:#F6F1EA;font-family:var(--font);color:var(--ink);
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible,[tabindex]:focus-visible{outline:5px solid #FFB300;outline-offset:4px}
@@ -126,15 +126,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:5px solid #FFB300;outline-
 #home,#spot{position:absolute;inset:0}
 
 /* ───────── 홈: 밝은 교실 한쪽의 작은 가게 ───────── */
-#home .wall{position:absolute;inset:0;background:
-  radial-gradient(circle at 20px 20px,rgba(214,150,60,.10) 3px,transparent 4px) 0 0/56px 56px,
-  linear-gradient(#FFF4D8,#FFE9BC)}
-#home .beam{position:absolute;left:calc(50% - 900px);top:-10%;width:520px;height:130%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-22deg)}
-#home .dado{position:absolute;left:0;right:0;top:calc(50% + 150px);bottom:0;background:#F9DBA3;border-top:10px solid #EFC27F}
-#home .counter{position:absolute;left:0;right:0;top:calc(50% + 400px);bottom:0;
-  background:repeating-linear-gradient(90deg,transparent 0 158px,rgba(120,70,20,.18) 158px 160px),linear-gradient(#D9A066,#C98B52)}
-#home .counter::before{content:"";position:absolute;left:0;right:0;top:0;height:28px;background:#F2CB98;border-bottom:4px solid #B97A45}
+#home .wall{position:absolute;inset:0;background:linear-gradient(#FBF8F3,#F2ECE3)}
+#home .beam{position:absolute;left:calc(50% - 1100px);top:-30%;width:1300px;height:1100px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,0))}
+#home .dado{display:none}
+#home .counter{position:absolute;left:0;right:0;top:calc(50% + 406px);bottom:0;background:linear-gradient(#E9DFD1,#E1D5C4)}
+#home .counter::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.7)}
 #scene{position:absolute;left:50%;top:50%;width:1440px;height:1080px;margin:-540px 0 0 -720px}
 #scene>*{position:absolute}
 #scene>svg{left:0;top:0;width:1440px;height:1080px;overflow:visible;pointer-events:none}
@@ -145,35 +142,38 @@ button:focus-visible,[tabindex]:focus-visible{outline:5px solid #FFB300;outline-
 @keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-.45deg) translateY(-2px)}75%{transform:rotate(.45deg) translateY(1px)}}
 #roller{left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;visibility:hidden;will-change:transform}
 .capsvg{display:block;width:100%;height:100%;overflow:visible}
+#roller .capsvg{filter:drop-shadow(0 6px 6px rgba(43,36,64,.18))}
 
-#title{left:50%;top:10px;transform:translateX(-50%);white-space:nowrap;padding:2px 44px 8px;font-size:52px;font-weight:800;
-  letter-spacing:-1px;background:var(--cream);border-radius:44px;border:5px solid var(--m2);box-shadow:0 6px 0 rgba(43,36,64,.14)}
-#tabs{left:50%;top:126px;transform:translateX(-50%);display:flex;gap:12px}
+#title{left:50%;top:18px;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:16px;padding:10px 40px 12px 22px;
+  font-size:48px;font-weight:800;letter-spacing:-1.5px;color:var(--ink);background:rgba(255,255,255,.82);border-radius:44px;
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(43,36,64,.10),0 1px 2px rgba(43,36,64,.06)}
+#title::before{content:"";flex:none;width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(var(--m1) 0 50%,#fff 50%);box-shadow:inset 0 0 0 2px var(--m2),inset 0 -6px 8px rgba(43,36,64,.08)}
+#tabs{left:50%;top:112px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:36px;background:rgba(255,255,255,.75);
+  box-shadow:0 6px 18px rgba(43,36,64,.08)}
 #tabs button{height:58px;padding:0 26px;border-radius:29px;font-size:26px;font-weight:700;display:flex;align-items:center;gap:10px;
-  background:rgba(255,255,255,.7);border:3px solid rgba(43,36,64,.2);color:var(--ink2);white-space:nowrap}
-#tabs button[aria-selected=true]{background:var(--m2);border-color:var(--m2);color:#fff}
-#sign{left:44px;top:428px;white-space:nowrap;font-size:44px;font-weight:700;background:var(--paper);padding:26px 30px 18px;
-  border-radius:14px;transform:rotate(-3deg);border:3px solid rgba(43,36,64,.14);box-shadow:0 8px 0 rgba(43,36,64,.10)}
-#sign b{font-size:62px;color:var(--m2);font-weight:800;margin:0 4px}
-#sign::before{content:"";position:absolute;left:50%;top:-14px;width:28px;height:28px;margin-left:-14px;border-radius:50%;
-  background:#FF6B6B;border:4px solid #D94848}
-#refill{left:44px;top:566px;font-size:22px;color:var(--ink2);display:flex;align-items:center;gap:8px}
-#refill button{height:56px;padding:0 18px;border-radius:28px;font-size:22px;font-weight:700;background:rgba(255,255,255,.75);
-  border:2px solid rgba(43,36,64,.25);display:flex;align-items:center;gap:8px}
+  color:var(--ink2);white-space:nowrap;transition:background .25s,color .25s}
+#tabs button[aria-selected=true]{background:var(--m2);color:#fff;box-shadow:0 4px 10px rgba(43,36,64,.18)}
+#sign{left:56px;top:430px;white-space:nowrap;font-size:44px;font-weight:700;color:var(--ink2);background:rgba(255,255,255,.82);
+  padding:18px 36px 22px;border-radius:30px;border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 30px rgba(43,36,64,.10)}
+#sign b{font-size:76px;color:var(--m2);font-weight:800;margin:0 6px 0 10px;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#refill{left:60px;top:584px;font-size:22px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+#refill button{height:56px;padding:0 18px;border-radius:28px;font-size:22px;font-weight:700;background:#fff;
+  border:1px solid rgba(43,36,64,.15);box-shadow:0 4px 12px rgba(43,36,64,.08);display:flex;align-items:center;gap:8px}
 
 #crank{left:1100px;top:660px;width:280px;height:280px;border-radius:50%;cursor:grab;touch-action:none}
 #crank:active{cursor:grabbing}
-#crank svg{display:block;width:100%;height:100%;overflow:visible;will-change:transform}
-#go{left:1066px;top:960px;width:348px;height:92px;border-radius:46px;background:var(--ink);color:#fff;font-size:40px;font-weight:800;
-  display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:0 8px 0 #130E26,0 16px 26px rgba(43,36,64,.3);
+#crank svg{display:block;width:100%;height:100%;overflow:visible;will-change:transform;filter:drop-shadow(0 8px 10px rgba(30,25,50,.22))}
+#go{left:1066px;top:960px;width:348px;height:92px;border-radius:46px;background:linear-gradient(#3B3258,#241D3C);color:#fff;font-size:40px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 0 #17122A,0 16px 30px rgba(36,29,60,.30);
   transition:transform .12s,box-shadow .12s}
-#go:active,#go.down{transform:translateY(6px);box-shadow:0 2px 0 #130E26,0 6px 12px rgba(43,36,64,.3)}
+#go:active,#go.down{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 #17122A,0 6px 14px rgba(36,29,60,.3)}
 #go .ic{font-size:40px}
 
 #menu{position:absolute;right:24px;top:24px;display:flex;flex-direction:column;gap:8px}
-#menu button{width:214px;height:58px;padding:0 18px;white-space:nowrap;border-radius:16px;display:flex;align-items:center;gap:12px;font-size:21px;
-  font-weight:600;color:#514B68;background:rgba(255,255,255,.55);border:2px solid rgba(43,36,64,.16);transition:background .2s}
-#menu button:hover{background:rgba(255,255,255,.9)}
+#menu button{width:214px;height:58px;padding:0 18px;white-space:nowrap;border-radius:18px;display:flex;align-items:center;gap:12px;font-size:21px;
+  font-weight:600;color:var(--ink2);background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(43,36,64,.07);transition:background .2s}
+#menu button:hover{background:#fff}
 #menu .ic{font-size:27px}
 
 /* ───────── 캡슐 열기: 조명이 한곳에 모인 무대 ───────── */
@@ -274,28 +274,28 @@ button:focus-visible,[tabindex]:focus-visible{outline:5px solid #FFB300;outline-
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* ───────── 홈: 목표 칸·진행 표시·이름표·어린이날 깃발 ───────── */
-body.ev{ --m1:#7C5CD6; --m2:#5236A8; --m3:#D2C5FF }
+body.ev{ --m1:#7D66D8; --m2:#5A45B0; --m3:#D4CBF7; --m4:#E6E1FA }
 #bunting{display:none} body.ev #bunting{display:block} body.ev #awning{display:none}
-body.ev #home .wall{background:radial-gradient(circle at 20px 20px,rgba(255,255,255,.5) 4px,transparent 5px) 0 0/64px 64px,linear-gradient(#CFEFFF,#FFF1D6)}
-#strip{left:40px;top:964px;width:1000px;height:66px;display:flex;align-items:center;gap:16px;color:var(--ink);background:var(--paper);border-radius:33px;padding:0 8px 0 26px;box-shadow:0 5px 0 rgba(60,30,5,.3)}
+body.ev #home .wall{background:radial-gradient(circle at 24px 24px,rgba(255,255,255,.7) 3px,transparent 4px) 0 0/72px 72px,linear-gradient(#EEF0FF,#FBF2E8)}
+#strip{left:40px;top:964px;width:1000px;height:66px;display:flex;align-items:center;gap:16px;color:var(--ink);background:rgba(255,255,255,.9);border-radius:33px;padding:0 6px 0 26px;box-shadow:0 10px 28px rgba(43,36,64,.14)}
 #strip .gl{font-size:30px;font-weight:800;white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis}
 #strip .cells{display:flex;gap:6px;flex:1;min-width:0}
-#strip .cells i{flex:1;max-width:40px;height:40px;border-radius:10px;background:#EFE6DA;border:3px solid rgba(43,36,64,.3)}
-#strip .cells i.f{background:#FFC933 radial-gradient(circle at 35% 30%,#fff 0 12%,transparent 14%);border-color:#B97A00}
+#strip .cells i{flex:1;max-width:40px;height:40px;border-radius:12px;background:#EFE9E1;box-shadow:inset 0 2px 3px rgba(43,36,64,.14)}
+#strip .cells i.f{background:radial-gradient(circle at 35% 30%,#FFF4D2,#FFCB57 55%,#E5A42B);box-shadow:inset 0 -2px 0 rgba(150,90,0,.25)}
 #strip button{height:56px;min-width:56px;padding:0 16px;justify-content:center;border-radius:28px;background:#fff;color:var(--ink);font-size:24px;font-weight:800;
-  display:flex;align-items:center;gap:8px;white-space:nowrap;border:2px solid rgba(43,36,64,.2)}
+  display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid rgba(43,36,64,.14);box-shadow:0 2px 6px rgba(43,36,64,.08)}
 #strip .evp{font-size:44px;font-weight:800;white-space:nowrap}
 #strip .evn{font-size:44px;font-weight:800;white-space:nowrap;background:var(--m2);color:#fff;border-radius:26px;padding:0 24px;line-height:54px;max-width:430px;overflow:hidden;text-overflow:ellipsis}
-#strip .bar{flex:1;height:22px;border-radius:11px;background:#EFE6DA;overflow:hidden;margin-right:18px;border:2px solid rgba(43,36,64,.2)}
-#strip .bar b{display:block;height:100%;background:#FFC933}
+#strip .bar{flex:1;height:20px;border-radius:10px;background:#EFE9E1;overflow:hidden;margin-right:18px;box-shadow:inset 0 2px 3px rgba(43,36,64,.14)}
+#strip .bar b{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--m1),var(--m2))}
 #tag{left:44px;top:640px;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 24px;border-radius:40px;background:var(--m2);color:#fff;font-size:40px;font-weight:800;white-space:nowrap;
-  box-shadow:0 6px 0 rgba(43,36,64,.18)}
+  box-shadow:0 10px 24px rgba(43,36,64,.18)}
 #tag button{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:28px}
 #lamp.on{fill:#FFD84D;filter:drop-shadow(0 0 14px #FFD84D) drop-shadow(0 0 30px #FFB300)}
-#go.locked{background:#8E89A3;box-shadow:0 8px 0 #6A6580}
+#go.locked{background:linear-gradient(#A29DB5,#8E89A3);box-shadow:0 5px 0 #77728C,0 10px 20px rgba(36,29,60,.15)}
 #evStop{position:absolute;right:24px;top:24px;height:58px;padding:0 22px;border-radius:16px;display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;
   background:rgba(255,255,255,.7);border:2px solid rgba(43,36,64,.2);color:#514B68}
-#maker{left:44px;top:1040px;font-size:21px;font-weight:700;color:#3A2208;white-space:nowrap}
+#maker{left:44px;top:1040px;font-size:21px;font-weight:600;color:#5E5648;white-space:nowrap}
 #home>.maker2{display:none}
 
 /* ───────── 등급표: 색 + 무늬 + 글자 ───────── */
@@ -530,41 +530,72 @@ body.strip #toast{bottom:calc(var(--S,1) * 128px)}
     <div id="scene">
       <!-- 뒤쪽 장식: 차양, 창문, 화분, 미끄럼틀, 그릇, 손잡이 받침 -->
       <svg viewBox="0 0 1440 1080" aria-hidden="true">
+        <defs>
+          <radialGradient id="archG" cx=".5" cy=".42" r=".62">
+            <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" style="stop-color:var(--m4)"/><stop offset="1" style="stop-color:var(--m4)"/></radialGradient>
+          <linearGradient id="chromeV" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFFFFF"/><stop offset=".42" stop-color="#D9DEE4"/><stop offset=".58" stop-color="#AFB7C1"/><stop offset="1" stop-color="#E8EBEE"/></linearGradient>
+          <radialGradient id="discG" cx=".4" cy=".35" r=".75"><stop offset="0" style="stop-color:var(--m1)"/><stop offset="1" style="stop-color:var(--m2)"/></radialGradient>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBE6F2"/><stop offset="1" stop-color="#F3F9FB"/></linearGradient>
+          <filter id="soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
+        </defs>
+        <!-- 기계 뒤의 아치 -->
+        <path d="M330 946V520A390 390 0 0 1 1110 520V946z" fill="url(#archG)"/>
+        <path d="M356 946V520A364 364 0 0 1 1084 520V946" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>
         <g id="awning"></g><g id="bunting"></g>
+        <!-- 벽에 떠 있는 작은 캡슐들 -->
+        <g opacity=".85">
+          <g transform="translate(236 250)"><circle r="13" fill="#fff"/><path d="M-13 0A13 13 0 0 1 13 0z" fill="#FF8A7A"/></g>
+          <g transform="translate(1236 236) rotate(25)"><circle r="10" fill="#fff"/><path d="M-10 0A10 10 0 0 1 10 0z" fill="#FFCB57"/></g>
+          <g transform="translate(1290 560) rotate(-20)"><circle r="17" fill="#fff"/><path d="M-17 0A17 17 0 0 1 17 0z" fill="#A792F0"/></g>
+          <g transform="translate(176 360) rotate(40)"><circle r="8" fill="#fff"/><path d="M-8 0A8 8 0 0 1 8 0z" fill="#5AA9F0"/></g>
+          <g transform="translate(250 690) rotate(-30)"><circle r="11" fill="#fff"/><path d="M-11 0A11 11 0 0 1 11 0z" fill="#5CCFA6"/></g>
+        </g>
         <!-- 창문(넓은 화면에서만 보여요) -->
-        <g transform="translate(-232 150)">
-          <rect width="204" height="300" rx="14" fill="#fff"/>
-          <rect x="12" y="12" width="180" height="276" rx="6" fill="#BFE6FF"/>
-          <path d="M40 96a22 22 0 0 1 42-8 17 17 0 0 1 30 12 14 14 0 0 1-4 28H44a16 16 0 0 1-4-32z" fill="#fff" opacity=".9"/>
-          <path d="M102 12v276M12 150h180" stroke="#fff" stroke-width="12"/>
-          <rect x="-12" y="296" width="228" height="20" rx="8" fill="#F2CB98"/>
+        <g transform="translate(-262 170)">
+          <path d="M0 340V112A112 112 0 0 1 224 112V340z" fill="#fff"/>
+          <path d="M14 326V114A98 98 0 0 1 210 114V326z" fill="url(#skyG)"/>
+          <path d="M52 140a20 20 0 0 1 38-6 15 15 0 0 1 26 10 12 12 0 0 1-3 24H56a14 14 0 0 1-4-28z" fill="#fff" opacity=".85"/>
+          <path d="M112 16V326M14 196H210" stroke="#fff" stroke-width="8"/>
+          <rect x="-16" y="334" width="256" height="16" rx="8" fill="#E7DCCD"/>
         </g>
         <!-- 화분(넓은 화면에서만 보여요) -->
-        <g transform="translate(1560 944)">
-          <path d="M0 -78C-40 -120 -70 -150 -62 -212C-20 -190 0 -140 0 -78zM0 -78C8 -150 40 -200 92 -214C92 -150 50 -104 0 -78zM0 -78C-4 -160 -2 -216 22 -262C46 -200 30 -130 0 -78z" fill="#3CCB8F"/>
-          <path d="M0 -78C-40 -120 -70 -150 -62 -212M0 -78C8 -150 40 -200 92 -214M0 -78C-4 -160 -2 -216 22 -262" fill="none" stroke="#1E9E69" stroke-width="4" stroke-linecap="round"/>
-          <path d="M-54 -84H54L42 0H-42z" fill="#F0714B"/><rect x="-62" y="-96" width="124" height="24" rx="10" fill="#B8451F"/>
+        <g transform="translate(1600 946)">
+          <path d="M0 -126V-300M0 -150Q-30 -200 -70 -230M0 -170Q34 -220 78 -244M0 -210Q-22 -250 -48 -290" fill="none" stroke="#6E9F86" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#8DBFA3">
+            <path d="M0 -300C-26 -330 -18 -372 6 -390C26 -360 20 -322 0 -300z"/>
+            <path d="M-70 -230C-108 -236 -128 -270 -122 -298C-88 -290 -70 -262 -70 -230z"/>
+            <path d="M78 -244C112 -258 140 -240 150 -214C116 -204 92 -218 78 -244z"/>
+            <path d="M-48 -290C-80 -308 -84 -342 -72 -362C-46 -342 -40 -316 -48 -290z"/>
+          </g>
+          <path d="M-60 -128H60L50 0H-50z" fill="#E3B49B"/><path d="M-60 -128H60L58 -104H-58z" fill="#CF9A7E"/><path d="M-44 -96L-38 -12" stroke="#fff" stroke-opacity=".25" stroke-width="8" stroke-linecap="round"/>
         </g>
+        <!-- 바닥 그림자 -->
+        <ellipse cx="720" cy="952" rx="320" ry="12" fill="#3A2E1E" opacity=".22" filter="url(#soft)"/>
+        <ellipse cx="1240" cy="950" rx="120" ry="8" fill="#3A2E1E" opacity=".14" filter="url(#soft)"/>
+        <ellipse cx="193" cy="952" rx="90" ry="7" fill="#3A2E1E" opacity=".16" filter="url(#soft)"/>
         <!-- 손잡이 받침과 축 -->
-        <rect x="985" y="782" width="260" height="36" rx="18" fill="#6B6680"/>
-        <rect x="985" y="788" width="260" height="8" rx="4" fill="#8C87A0"/>
-        <rect x="1016" y="772" width="22" height="56" rx="8" fill="#4E4963"/>
-        <circle cx="1240" cy="800" r="140" fill="var(--m2)"/>
-        <circle cx="1240" cy="800" r="124" fill="var(--m1)"/>
-        <path d="M1096 717A166 166 0 0 1 1335 664M1335 664l-9.300-20M1335 664l-21.900-1.900" fill="none" stroke="#2B2440" stroke-opacity=".32" stroke-width="7" stroke-linecap="round"/>
+        <rect x="980" y="785" width="262" height="30" rx="15" fill="url(#chromeV)"/>
+        <rect x="1012" y="772" width="24" height="56" rx="10" fill="var(--m2)"/>
+        <circle cx="1240" cy="800" r="142" fill="var(--m2)"/>
+        <circle cx="1240" cy="800" r="130" fill="url(#discG)"/>
+        <circle cx="1240" cy="800" r="130" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
+        <path d="M1096 717A166 166 0 0 1 1335 664M1335 664l-9.300-20M1335 664l-21.900-1.900" fill="none" stroke="#2B2440" stroke-opacity=".22" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
         <!-- 미끄럼틀과 그릇(뒤쪽) -->
-        <path d="M392 892v50M312 900v42" stroke="#B97A45" stroke-width="12" stroke-linecap="round"/>
-        <path d="M410 884Q336 888 266 909" fill="none" stroke="#B97A45" stroke-width="18" stroke-linecap="round"/>
-        <path d="M410 880Q336 884 266 905" fill="none" stroke="#E9BD86" stroke-width="6" stroke-linecap="round"/>
-        <ellipse cx="193" cy="916" rx="87" ry="11" fill="#8E5A30"/>
+        <path d="M392 892v50M312 900v42" stroke="#CFC5B6" stroke-width="8" stroke-linecap="round"/>
+        <path d="M410 884Q336 888 266 909" fill="none" stroke="#D6CCBE" stroke-width="18" stroke-linecap="round"/>
+        <path d="M410 879Q336 883 266 904" fill="none" stroke="#F7F3EC" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="193" cy="916" rx="87" ry="11" fill="#DDD4C7"/>
       </svg>
 
       <!-- 캡슐통(뒤) + 캡슐 -->
       <svg class="wob" viewBox="0 0 1440 1080" aria-hidden="true">
-        <defs><radialGradient id="glassBack" cx=".4" cy=".3" r=".8">
-          <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#CDEFF3" stop-opacity=".65"/></radialGradient></defs>
+        <defs><radialGradient id="glassBack" cx=".42" cy=".36" r=".7">
+          <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".72" stop-color="#fff" stop-opacity=".6"/>
+          <stop offset="1" style="stop-color:var(--m3);stop-opacity:.55"/></radialGradient></defs>
         <circle cx="720" cy="480" r="262" fill="url(#glassBack)"/>
-        <ellipse cx="406" cy="838" rx="14" ry="44" fill="#1C1730"/>
+        <ellipse cx="720" cy="706" rx="190" ry="34" fill="#2B2440" opacity=".06"/>
+        <ellipse cx="404" cy="838" rx="14" ry="42" fill="#1C1730"/>
       </svg>
       <canvas id="globe" class="wob" aria-hidden="true"></canvas>
 
@@ -572,35 +603,56 @@ body.strip #toast{bottom:calc(var(--S,1) * 128px)}
 
       <!-- 캡슐통(앞): 유리, 뚜껑, 몸통 -->
       <svg class="wob" viewBox="0 0 1440 1080" aria-hidden="true">
-        <circle cx="720" cy="480" r="257" fill="none" stroke="#fff" stroke-width="12" stroke-opacity=".9"/>
-        <circle cx="720" cy="480" r="264" fill="none" stroke="var(--m2)" stroke-width="3" stroke-opacity=".35"/>
-        <path d="M512 400A222 222 0 0 1 628 280" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".75"/>
-        <path d="M506 446a222 222 0 0 1 2-16" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".75"/>
+        <defs>
+          <radialGradient id="glassEdge" cx=".5" cy=".5" r=".5">
+            <stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset=".965" stop-color="#fff" stop-opacity=".4"/>
+            <stop offset="1" style="stop-color:var(--m2);stop-opacity:.28"/></radialGradient>
+          <linearGradient id="hiG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>
+          <linearGradient id="bodyG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" style="stop-color:var(--m2)"/><stop offset=".2" style="stop-color:var(--m1)"/>
+            <stop offset=".62" style="stop-color:var(--m1)"/><stop offset="1" style="stop-color:var(--m2)"/></linearGradient>
+          <linearGradient id="chuteG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color:var(--m1)"/><stop offset="1" style="stop-color:var(--m2)"/></linearGradient>
+        </defs>
+        <!-- 유리 -->
+        <circle cx="720" cy="480" r="262" fill="url(#glassEdge)"/>
+        <circle cx="720" cy="480" r="260" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="5"/>
+        <circle cx="720" cy="480" r="264" fill="none" stroke="#2B2440" stroke-opacity=".12" stroke-width="2"/>
+        <path d="M512 404A218 218 0 0 1 636 276" fill="none" stroke="url(#hiG)" stroke-width="20" stroke-linecap="round"/>
+        <circle cx="506" cy="448" r="8" fill="#fff" opacity=".85"/>
+        <path d="M938 430A222 222 0 0 1 884 640" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="9" stroke-linecap="round"/>
         <!-- 뚜껑과 불 -->
-        <circle id="lamp" cx="720" cy="202" r="13" fill="#FFF6E4" stroke="var(--m2)" stroke-width="5"/>
-        <path d="M604 250Q606 206 720 206Q834 206 836 250z" fill="var(--m1)"/>
-        <rect x="590" y="242" width="260" height="22" rx="11" fill="var(--m2)"/>
+        <rect x="713" y="196" width="14" height="16" rx="4" fill="url(#chromeV)"/>
+        <circle id="lamp" cx="720" cy="196" r="13" fill="#FBF8F2" stroke="var(--m2)" stroke-width="4"/>
+        <path d="M602 246C604 216 650 206 720 206C790 206 836 216 838 246z" fill="url(#bodyG)"/>
+        <path d="M646 222C670 214 698 212 720 212" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="6" stroke-linecap="round"/>
+        <rect x="584" y="236" width="272" height="20" rx="10" fill="url(#chromeV)"/>
         <!-- 목과 몸통 -->
-        <rect x="588" y="720" width="264" height="46" rx="14" fill="var(--m2)"/>
-        <path d="M512 756H928Q952 756 958 780L998 920Q1004 946 978 946H462Q436 946 442 920L482 780Q488 756 512 756z" fill="var(--m1)"/>
-        <path d="M520 790L494 900" stroke="#fff" stroke-opacity=".35" stroke-width="14" stroke-linecap="round"/>
-        <rect x="428" y="928" width="584" height="24" rx="12" fill="var(--m2)"/>
-        <!-- 이름표 -->
-        <rect x="592" y="800" width="256" height="92" rx="46" fill="#FFF6E4"/>
-        <g fill="none" stroke="#2B2440" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="720" cy="846" r="24"/><path d="M696 846h48"/>
-          <path d="M650 832v20M640 842h20M790 836v16M782 844h16"/>
-        </g>
-        <path d="M698 844a22 22 0 0 1 44 0z" fill="#FF6B6B"/>
+        <rect x="584" y="718" width="272" height="22" rx="11" fill="url(#chromeV)"/>
+        <rect x="606" y="738" width="228" height="24" fill="var(--m2)"/>
+        <path d="M500 758H940Q970 758 977 788L1003 912Q1010 946 976 946H464Q430 946 437 912L463 788Q470 758 500 758z" fill="url(#bodyG)"/>
+        <path d="M498 771H942" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"/>
+        <path d="M494 800L474 904" stroke="#fff" stroke-opacity=".2" stroke-width="12" stroke-linecap="round"/>
+        <rect x="420" y="928" width="600" height="28" rx="14" fill="var(--m2)"/>
+        <rect x="432" y="929" width="576" height="4" rx="2" fill="#fff" opacity=".28"/>
+        <!-- 앞 장식: 작은 캡슐 셋 -->
+        <rect x="610" y="804" width="220" height="84" rx="42" fill="#FBF8F2"/>
+        <rect x="617" y="811" width="206" height="70" rx="35" fill="none" stroke="var(--m2)" stroke-opacity=".2" stroke-width="2"/>
+        <g stroke="#2B2440" stroke-opacity=".12" stroke-width="2">
+          <circle cx="668" cy="846" r="20" fill="#fff"/><circle cx="720" cy="846" r="20" fill="#fff"/><circle cx="772" cy="846" r="20" fill="#fff"/></g>
+        <path d="M648 846a20 20 0 0 1 40 0z" fill="#FF8A7A"/><path d="M700 846a20 20 0 0 1 40 0z" fill="#FFCB57"/><path d="M752 846a20 20 0 0 1 40 0z" fill="#5AA9F0"/>
         <!-- 캡슐이 나오는 관 -->
-        <rect x="406" y="792" width="84" height="92" rx="12" fill="var(--m2)"/>
-        <rect x="406" y="792" width="12" height="92" fill="var(--m3)" opacity=".7"/>
+        <rect x="402" y="794" width="96" height="88" rx="18" fill="url(#chuteG)"/>
+        <rect x="414" y="800" width="72" height="5" rx="2.5" fill="#fff" opacity=".3"/>
+        <ellipse cx="404" cy="838" rx="15" ry="45" fill="none" stroke="url(#chromeV)" stroke-width="7"/>
       </svg>
 
       <!-- 그릇(앞) -->
       <svg viewBox="0 0 1440 1080" aria-hidden="true">
-        <path d="M106 916Q112 952 150 952H236Q274 952 280 916z" fill="#D9A066"/>
-        <path d="M110 920h166" stroke="#F2CB98" stroke-width="6" stroke-linecap="round"/>
+        <defs><linearGradient id="bowlG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EDE6DC"/><stop offset=".35" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6DED2"/></linearGradient></defs>
+        <path d="M106 916Q112 952 150 952H236Q274 952 280 916z" fill="url(#bowlG)"/>
+        <path d="M120 934Q130 946 150 946H236Q256 946 266 934" fill="none" stroke="var(--m1)" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
+        <path d="M106 916h174" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
       </svg>
 
       <h1 id="title">우리 반 행운캡슐</h1>
@@ -613,11 +665,17 @@ body.strip #toast{bottom:calc(var(--S,1) * 128px)}
 
       <div id="crank" aria-hidden="true">
         <svg viewBox="-140 -140 280 280">
-          <circle r="112" fill="none" stroke="#FFF6E4" stroke-width="22"/>
-          <path d="M0 0V-104M0 0L90 52M0 0L-90 52" stroke="#FFF6E4" stroke-width="16" stroke-linecap="round"/>
-          <circle r="32" fill="#FFC53D" stroke="#E09A00" stroke-width="5"/>
-          <circle cy="-112" r="38" fill="#FF6B6B" stroke="#fff" stroke-width="7"/>
-          <ellipse cx="-12" cy="-124" rx="12" ry="7" transform="rotate(-30 -12 -124)" fill="#fff" opacity=".6"/>
+          <defs>
+            <radialGradient id="knobG" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFF3CF"/><stop offset=".5" stop-color="#FFCB57"/><stop offset="1" stop-color="#DE9C2A"/></radialGradient>
+            <radialGradient id="hubG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#D5DAE0"/><stop offset="1" stop-color="#99A2AD"/></radialGradient>
+          </defs>
+          <circle r="112" fill="none" stroke="#FBF8F2" stroke-width="18"/>
+          <circle r="121" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+          <path d="M0 0V-104M0 0L90 52M0 0L-90 52" stroke="#FBF8F2" stroke-width="12" stroke-linecap="round"/>
+          <circle r="30" fill="url(#hubG)"/>
+          <circle r="9" fill="#fff" opacity=".6" cx="-8" cy="-8"/>
+          <circle cy="-112" r="37" fill="url(#knobG)" stroke="#fff" stroke-width="5"/>
+          <ellipse cx="-11" cy="-125" rx="12" ry="6" transform="rotate(-30 -11 -125)" fill="#fff" opacity=".75"/>
         </svg>
       </div>
       <button id="go"></button>
@@ -812,43 +870,59 @@ function fit() {
 /* ════════════════════════════════════════════════════════════════
    3. 캡슐 그리기
    ════════════════════════════════════════════════════════════════ */
-const PAL = {
-  coral: { c: '#FF6B6B', d: '#D94848', l: '#FFA39E' },
-  sun:   { c: '#FFC53D', d: '#E09A00', l: '#FFE28F' },
-  leaf:  { c: '#3CCB8F', d: '#1E9E69', l: '#8CE8C0' },
-  sky:   { c: '#4AA8FF', d: '#1F7BD6', l: '#A3D4FF' },
-  lilac: { c: '#B28CFF', d: '#8259DB', l: '#D8C7FF' },
-  tang:  { c: '#FF9A3D', d: '#DB7412', l: '#FFC893' },
-  pink:  { c: '#FF7EB6', d: '#DB4E8C', l: '#FFB9D8' },
-  praise:{ c: '#FFE3EA', d: '#F08BA9', l: '#FFFFFF', heart: '#F0557F' },
+const PAL = {             // c: 기본색, d: 그늘, l: 빛 받는 곳
+  coral: { c: '#FF8A7A', d: '#D9594A', l: '#FFD0C8' },
+  sun:   { c: '#FFCB57', d: '#E09A26', l: '#FFEDB8' },
+  leaf:  { c: '#5CCFA6', d: '#2A9C76', l: '#B9F0DB' },
+  sky:   { c: '#5AA9F0', d: '#2F7CC8', l: '#BEDCFA' },
+  lilac: { c: '#A792F0', d: '#7660D0', l: '#DCD3FB' },
+  tang:  { c: '#FFA463', d: '#DF7630', l: '#FFD7B8' },
+  pink:  { c: '#F589B8', d: '#D2588E', l: '#FCD0E3' },
+  praise:{ c: '#FFC9D8', d: '#E68AA8', l: '#FFF5F8', heart: '#EC5A86' },
 };
 const COLORS = ['coral', 'sun', 'leaf', 'sky', 'lilac', 'tang', 'pink'];
 const HEART = 'M0 -22C-10 -42 -40 -38 -40 -62C-40 -78 -18 -86 0 -68C18 -86 40 -78 40 -62C40 -38 10 -42 0 -22z';
 
+/* 반은 색 유리, 반은 진주빛. 빛은 왼쪽 위에서 비춰요. */
 let gradN = 0;
 function capSVG(col) {
-  const p = PAL[col], id = 'cg' + (gradN++);
-  return `<svg class="capsvg" viewBox="-112 -112 224 224" aria-hidden="true">
-  <defs><linearGradient id="${id}" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="${p.l}"/><stop offset=".5" stop-color="${p.c}"/><stop offset="1" stop-color="${p.d}"/></linearGradient></defs>
-  <g class="h-bot"><path d="M-100 0A100 100 0 0 0 100 0z" fill="#FFFDF6"/><path d="M-100 0A100 100 0 0 0 100 0z" fill="${p.c}" opacity=".22"/>
-    <path d="M-100 0h200v10h-200z" fill="${p.d}"/><path d="M-100 0A100 100 0 0 0 100 0" fill="none" stroke="#2B2440" stroke-opacity=".3" stroke-width="5"/>
-    <path d="M-70 40A80 80 0 0 0 -24 76" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".9"/></g>
-  <g class="h-top"><path d="M-100 0A100 100 0 0 1 100 0z" fill="url(#${id})"/><path d="M-100 -10h200v10h-200z" fill="${p.d}"/>
-    <path d="M-100 0A100 100 0 0 1 100 0" fill="none" stroke="#2B2440" stroke-opacity=".3" stroke-width="5"/>
+  const p = PAL[col], n = gradN++, T = 'ct' + n, B = 'cb' + n, E = 'ce' + n, H = 'ch' + n;
+  return `<svg class="capsvg" viewBox="-112 -112 224 224" aria-hidden="true"><defs>
+  <radialGradient id="${T}" gradientUnits="userSpaceOnUse" cx="-38" cy="-52" r="150"><stop offset="0" stop-color="${p.l}"/><stop offset=".45" stop-color="${p.c}"/><stop offset="1" stop-color="${p.d}"/></radialGradient>
+  <radialGradient id="${B}" gradientUnits="userSpaceOnUse" cx="-30" cy="-10" r="150"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="${p.l}" stop-opacity=".55"/><stop offset="1" stop-color="${p.l}"/></radialGradient>
+  <radialGradient id="${E}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset=".72" stop-color="#2B2440" stop-opacity="0"/><stop offset="1" stop-color="#2B2440" stop-opacity=".16"/></radialGradient>
+  <linearGradient id="${H}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <g class="h-bot"><path d="M-100 0A100 100 0 0 0 100 0z" fill="url(#${B})"/><path d="M-100 0A100 100 0 0 0 100 0z" fill="url(#${E})"/>
+    <path d="M-100 0h200v7h-200z" fill="${p.c}" opacity=".28"/>
+    <path d="M-66 50A78 78 0 0 0 -8 78" fill="none" stroke="${p.c}" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>
+    <path d="M60 30A70 70 0 0 1 36 62" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/></g>
+  <g class="h-top"><path d="M-100 0A100 100 0 0 1 100 0z" fill="url(#${T})"/><path d="M-100 0A100 100 0 0 1 100 0z" fill="url(#${E})"/>
+    <path d="M-100 -5h200v5h-200z" fill="${p.d}" opacity=".45"/><path d="M-98 -1h196" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
     ${p.heart ? `<path d="${HEART}" fill="${p.heart}"/>` : ''}
-    <ellipse cx="-44" cy="-60" rx="26" ry="13" transform="rotate(-38 -44 -60)" fill="#fff" opacity=".65"/></g></svg>`;
+    <ellipse cx="-42" cy="-56" rx="38" ry="17" transform="rotate(-34 -42 -56)" fill="url(#${H})"/>
+    <circle cx="-70" cy="-22" r="6" fill="#fff" opacity=".75"/></g>
+  <circle r="99.5" fill="none" stroke="#2B2440" stroke-opacity=".1" stroke-width="1.5"/></svg>`;
 }
+const mixW = h => { const n = parseInt(h.slice(1), 16), m = v => Math.round(255 - (255 - v) * .55); return `rgb(${m(n >> 16)},${m(n >> 8 & 255)},${m(n & 255)})`; };
 function capCanvas(c, r, col) {           // 캔버스에 같은 모양으로
-  const p = PAL[col];
-  c.beginPath(); c.arc(0, 0, r, 0, Math.PI); c.closePath(); c.fillStyle = '#FFFDF6'; c.fill();
-  c.globalAlpha = .22; c.fillStyle = p.c; c.fill(); c.globalAlpha = 1;
-  const g = c.createLinearGradient(-r * .8, -r, r * .8, 0); g.addColorStop(0, p.l); g.addColorStop(.5, p.c); g.addColorStop(1, p.d);
-  c.beginPath(); c.arc(0, 0, r, Math.PI, 0); c.closePath(); c.fillStyle = g; c.fill();
-  c.fillStyle = p.d; c.fillRect(-r * .995, -r * .1, r * 1.99, r * .2);
-  if (p.heart) { c.save(); c.scale(r / 100, r / 100); c.fillStyle = p.heart; c.fill(new Path2D(HEART)); c.restore(); }
-  c.save(); c.translate(-r * .44, -r * .6); c.rotate(-.66); c.globalAlpha = .65; c.fillStyle = '#fff';
-  c.beginPath(); c.ellipse(0, 0, r * .26, r * .13, 0, 0, 7); c.fill(); c.restore();
-  c.beginPath(); c.arc(0, 0, r - Math.max(.6, r * .025), 0, 7); c.strokeStyle = 'rgba(43,36,64,.3)'; c.lineWidth = Math.max(1.2, r * .05); c.stroke();
+  const p = PAL[col], u = r / 100;
+  const rg = (x, y, rr, stops) => { const g = c.createRadialGradient(x * u, y * u, 0, x * u, y * u, rr * u); stops.forEach(([o, s]) => g.addColorStop(o, s)); return g; };
+  // 아래: 진주빛
+  c.beginPath(); c.arc(0, 0, r, 0, Math.PI); c.closePath();
+  c.fillStyle = rg(-30, -10, 150, [[0, '#FFFFFF'], [.5, mixW(p.l)], [1, p.l]]); c.fill();
+  // 위: 색 유리
+  c.beginPath(); c.arc(0, 0, r, Math.PI, 0); c.closePath();
+  c.fillStyle = rg(-38, -52, 150, [[0, p.l], [.45, p.c], [1, p.d]]); c.fill();
+  c.globalAlpha = .45; c.fillStyle = p.d; c.fillRect(-r, -r * .05, r * 2, r * .05); c.globalAlpha = 1;
+  if (p.heart) { c.save(); c.scale(u, u); c.fillStyle = p.heart; c.fill(new Path2D(HEART)); c.restore(); }
+  // 가장자리 그늘
+  c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = rg(0, 0, 100, [[.72, 'rgba(43,36,64,0)'], [1, 'rgba(43,36,64,.18)']]); c.fill();
+  // 반짝이는 곳
+  c.save(); c.translate(-r * .42, -r * .56); c.rotate(-.6);
+  const h = c.createLinearGradient(-r * .38, -r * .17, r * .38, r * .17); h.addColorStop(0, 'rgba(255,255,255,.95)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = h; c.beginPath(); c.ellipse(0, 0, r * .38, r * .17, 0, 0, 7); c.fill(); c.restore();
+  c.beginPath(); c.arc(r * .48, r * .46, r * .66, .15, .95); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = Math.max(1, r * .06); c.lineCap = 'round'; c.stroke();
+  c.beginPath(); c.arc(0, 0, r - .5, 0, 7); c.strokeStyle = 'rgba(43,36,64,.12)'; c.lineWidth = 1; c.stroke();
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -1139,14 +1213,9 @@ const MENU = [
 ];
 
 function buildHome() {
-  let aw = '<rect x="278" y="0" width="884" height="18" rx="9" fill="var(--m2)"/>';
-  for (let i = 0; i < 12; i++) {
-    const x = 288 + i * 72, f = i % 2 ? 'var(--m3)' : 'var(--m1)';
-    aw += `<rect x="${x}" y="8" width="72" height="78" fill="${f}"/><circle cx="${x + 36}" cy="84" r="36" fill="${f}"/>`;
-  }
-  $('#awning').innerHTML = aw + '<rect x="288" y="8" width="864" height="10" fill="#2B2440" opacity=".12"/>';
+  $('#awning').innerHTML = '';
   /* 어린이날 모드의 깃발 장식 */
-  const cols = ['#FF6B6B', '#FFC53D', '#3CCB8F', '#4AA8FF', '#B28CFF', '#FF9A3D'];
+  const cols = ['#FF8A7A', '#FFCB57', '#5CCFA6', '#5AA9F0', '#A792F0', '#FFA463'];
   let line = '', flags = '';
   for (let s = 0; s < 3; s++) {
     const x0 = -300 + s * 680, at = u => [x0 + u * 680, 12 + 66 * Math.sin(Math.PI * u)];
@@ -1155,7 +1224,7 @@ function buildHome() {
       if (i < 10) { const [fx, fy] = at((i + .5) / 10); flags += `<path d="M${fx - 27} ${(fy - 2).toFixed(1)}h54l-27 54z" fill="${cols[(s * 10 + i) % 6]}"/>`; }
     }
   }
-  $('#bunting').innerHTML = flags + `<path d="${line}" fill="none" stroke="#5236A8" stroke-width="5" stroke-linecap="round"/>`;
+  $('#bunting').innerHTML = flags + `<path d="${line}" fill="none" stroke="#5A45B0" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>`;
   goBtn.innerHTML = icon('turn') + '손잡이 돌리기';
   $('#menu').innerHTML = MENU.map(([key, ic, label, col]) => `<button data-go="${key}" style="--mc:${col}"><i>${icon(ic)}</i>${label}</button>`).join('')
     + '<button id="soundBtn"></button>';
