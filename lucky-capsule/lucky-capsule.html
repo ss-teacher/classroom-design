@@ -96,6 +96,13 @@ const DEFAULT_PRAISES = [
   '친구를 기다려 준 따뜻한 마음, 잊지 않을게요.',
   '우리 반과 함께하는 매일이 즐거워요.',
 ];
+
+/* ════════════════════════════════════════════════════════════════
+   만든 이 (홈 화면 아래, 선생님 화면 아래, 인쇄물 아래에 나와요)
+   ════════════════════════════════════════════════════════════════ */
+const APP = '우리 반 행운캡슐';
+const MAKER = '상수쌤';
+const MAKER_INSTA = 'ss__teacher';     // 인스타그램 아이디 (@ 없이)
 </script>
 
 <style>
@@ -233,7 +240,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:5px solid #FFB300;outline-
 #teacherNote button{height:56px;padding:0 18px;border-radius:28px;font-size:22px;font-weight:700;background:rgba(255,255,255,.8);border:2px solid rgba(90,31,55,.4);display:flex;align-items:center;gap:8px}
 
 /* ───────── 꽃가루·별가루를 그리는 판 ───────── */
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
 
 /* ───────── 선생님 화면(설정 등): 글자 18px 이상 ───────── */
 #panelBack{position:fixed;inset:0;z-index:20;background:rgba(27,21,48,.55);display:flex;align-items:center;justify-content:center;padding:2vh 2vw;
@@ -265,6 +272,251 @@ button:focus-visible,[tabindex]:focus-visible{outline:5px solid #FFB300;outline-
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast button{min-height:56px;padding:0 1em;border-radius:28px;background:#fff;color:var(--ink);font-weight:800}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ───────── 홈: 목표 칸·진행 표시·이름표·어린이날 깃발 ───────── */
+body.ev{ --m1:#7C5CD6; --m2:#5236A8; --m3:#D2C5FF }
+#bunting{display:none} body.ev #bunting{display:block} body.ev #awning{display:none}
+body.ev #home .wall{background:radial-gradient(circle at 20px 20px,rgba(255,255,255,.5) 4px,transparent 5px) 0 0/64px 64px,linear-gradient(#CFEFFF,#FFF1D6)}
+#strip{left:40px;top:964px;width:1000px;height:66px;display:flex;align-items:center;gap:16px;color:var(--ink);background:var(--paper);border-radius:33px;padding:0 8px 0 26px;box-shadow:0 5px 0 rgba(60,30,5,.3)}
+#strip .gl{font-size:30px;font-weight:800;white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis}
+#strip .cells{display:flex;gap:6px;flex:1;min-width:0}
+#strip .cells i{flex:1;max-width:40px;height:40px;border-radius:10px;background:#EFE6DA;border:3px solid rgba(43,36,64,.3)}
+#strip .cells i.f{background:#FFC933 radial-gradient(circle at 35% 30%,#fff 0 12%,transparent 14%);border-color:#B97A00}
+#strip button{height:56px;min-width:56px;padding:0 16px;justify-content:center;border-radius:28px;background:#fff;color:var(--ink);font-size:24px;font-weight:800;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;border:2px solid rgba(43,36,64,.2)}
+#strip .evp{font-size:44px;font-weight:800;white-space:nowrap}
+#strip .evn{font-size:44px;font-weight:800;white-space:nowrap;background:var(--m2);color:#fff;border-radius:26px;padding:0 24px;line-height:54px;max-width:430px;overflow:hidden;text-overflow:ellipsis}
+#strip .bar{flex:1;height:22px;border-radius:11px;background:#EFE6DA;overflow:hidden;margin-right:18px;border:2px solid rgba(43,36,64,.2)}
+#strip .bar b{display:block;height:100%;background:#FFC933}
+#tag{left:44px;top:640px;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 24px;border-radius:40px;background:var(--m2);color:#fff;font-size:40px;font-weight:800;white-space:nowrap;
+  box-shadow:0 6px 0 rgba(43,36,64,.18)}
+#tag button{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:28px}
+#lamp.on{fill:#FFD84D;filter:drop-shadow(0 0 14px #FFD84D) drop-shadow(0 0 30px #FFB300)}
+#go.locked{background:#8E89A3;box-shadow:0 8px 0 #6A6580}
+#evStop{position:absolute;right:24px;top:24px;height:58px;padding:0 22px;border-radius:16px;display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;
+  background:rgba(255,255,255,.7);border:2px solid rgba(43,36,64,.2);color:#514B68}
+#maker{left:44px;top:1040px;font-size:21px;font-weight:700;color:#3A2208;white-space:nowrap}
+#home>.maker2{display:none}
+
+/* ───────── 등급표: 색 + 무늬 + 글자 ───────── */
+:root{
+  --bg-sparkle:#FFC933 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='58'%3E%3Cpath d='M18 6l3.4 8.6L30 18l-8.6 3.4L18 30l-3.4-8.6L6 18l8.6-3.4zM54 32l2.5 6.5L63 41l-6.5 2.5L54 50l-2.5-6.5L45 41l6.5-2.5z' fill='%23fff' fill-opacity='.9'/%3E%3C/svg%3E");
+  --bg-rainbow:repeating-linear-gradient(112deg,#FF6B6B 0 34px,#FF9A3D 34px 68px,#FFC53D 68px 102px,#3CCB8F 102px 136px,#4AA8FF 136px 170px,#B28CFF 170px 204px);
+}
+.pat-normal{background:var(--t-normal)}
+.pat-sparkle{background:var(--bg-sparkle);background-size:36px 29px}
+.pat-rainbow{background:var(--bg-rainbow);background-size:auto}
+.tg{display:inline-flex;align-items:center;justify-content:center}
+.tg b{background:#fff;color:var(--ink);border-radius:1em;padding:.05em .6em;font-size:.82em;font-weight:800;white-space:nowrap}
+
+/* ───────── 선생님 화면(쿠폰 가게·쿠폰함·설정·인쇄물·안내): 글자 18px 이상 ───────── */
+#page{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;overflow:hidden;font-size:clamp(18px,1.15vw,24px);user-select:text;-webkit-user-select:text}
+#page .top{flex:none;display:flex;align-items:center;gap:1em;padding:.7em 1.2em}
+#page .top h2{font-size:1.6em;font-weight:800;display:flex;align-items:center;gap:.4em}
+#page .top .grow{flex:1}
+#page .body{flex:1;min-height:0;overflow:auto;padding:.2em 1.2em 1.4em}
+#page input[type=text],#page textarea,.panel input[type=text]{font:inherit;color:inherit;width:100%;min-height:56px;padding:.5em .8em;border-radius:.7em;border:2px solid rgba(43,36,64,.3);background:#fff}
+#page textarea{min-height:8em;line-height:1.5;resize:vertical}
+#page input:focus,#page textarea:focus{outline:4px solid #FFB300;outline-offset:1px}
+.fld{display:block;margin:.9em 0}.fld>span,.fld>label{display:block;font-weight:800;margin-bottom:.35em}
+.fld small,.card small{font-weight:400;color:var(--ink2);font-size:.9em}
+.seg{display:flex;flex-wrap:wrap;gap:.5em}
+.seg button{min-height:56px;padding:0 1em;border-radius:28px;background:#fff;border:2px solid rgba(43,36,64,.3);font-weight:700;display:inline-flex;align-items:center;gap:.5em}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg .sw3{width:2.2em;height:1.5em;border-radius:.4em;border:2px solid #fff;flex:none}
+.stepper{display:inline-flex;align-items:center;gap:.4em}
+.stepper button{width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid rgba(43,36,64,.3);display:grid;place-items:center;font-size:1.3em}
+.stepper output{min-width:2.6em;text-align:center;font-size:1.5em;font-weight:800}
+.card{background:var(--paper);border-radius:1.2em;padding:1.2em 1.4em;box-shadow:0 .3em 0 rgba(43,36,64,.12)}
+.card h3{font-size:1.2em;font-weight:800;display:flex;align-items:center;gap:.4em;margin-bottom:.5em}
+.card p{line-height:1.55;color:var(--ink2)}
+.note{background:#FFF1C9;border-radius:.8em;padding:.7em 1em;line-height:1.5}
+
+/* 작은 쿠폰 한 장 (가게·쿠폰함에서 함께 써요) */
+.tk{background:var(--paper);border-radius:.9em;overflow:hidden;text-align:center;display:flex;flex-direction:column;color:var(--ink)}
+.tk .tkb{height:2.3em;display:flex;align-items:center;justify-content:space-between;padding:0 .6em;flex:none}
+.tk .tkb span{background:#fff;border-radius:1em;padding:.05em .7em;font-size:.82em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.tk .tkn{font-weight:800;font-size:1.15em;line-height:1.25;padding:.5em .6em 0;word-break:keep-all}
+.tk .tkd{font-size:.86em;color:var(--ink2);padding:.3em .8em .6em;line-height:1.35;word-break:keep-all}
+
+/* 쿠폰 가게: 나무 진열대 */
+.pg-shop{background:#7A4A22 repeating-linear-gradient(90deg,transparent 0 7.9em,rgba(0,0,0,.16) 7.9em 8em);color:#fff}
+.pg-shop .pbtn,.pg-shop .card,.pg-shop .seg button:not([aria-pressed=true]){color:var(--ink)}
+.shop{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(19em,1fr);gap:1.2em;align-items:start}
+.shelfHead{display:flex;flex-direction:column;gap:.7em;margin-bottom:1em}
+.chance{background:#3D2510;border:3px solid #E9BD86;border-radius:.8em;padding:.6em 1em;font-size:1.15em;line-height:1.45}
+.chance b{color:#FFD84D}.chance small{opacity:.85;font-size:.82em}
+.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5em,1fr));grid-auto-rows:6.6em;gap:1.7em .9em;padding:0 .6em 1.7em;
+  background:repeating-linear-gradient(to bottom,transparent 0 6.6em,#E9BD86 6.6em 7.4em,#5A3514 7.4em 7.7em,transparent 7.7em 8.3em)}
+.tile{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;text-align:left;background:var(--paper);color:var(--ink);border-radius:.8em .8em .2em .2em;overflow:hidden;
+  box-shadow:0 -.1em 0 rgba(0,0,0,.2) inset;transition:transform .2s}
+.tile .tg{grid-column:1/3;height:1.9em;justify-content:flex-start;padding:0 .5em}
+.tile .nm{padding:.4em .6em;font-weight:700;line-height:1.25;word-break:keep-all;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;align-self:start}
+.tile .q{align-self:end;padding:.3em .6em .5em;font-weight:800;white-space:nowrap;color:var(--ink2)}
+.tile.on{transform:translateY(-.5em);outline:5px solid #FFD84D}
+.tile.out{opacity:.62}.tile.out .q{color:#B3261E}
+.editor{position:sticky;top:0}
+.editor .tk{font-size:1.25em;margin-bottom:.6em;border:3px solid rgba(43,36,64,.15)}
+.editor .empty{text-align:center;padding:2em 1em}
+.editor .empty svg.big{width:6em;height:6em;margin-bottom:.6em}
+.chips{display:flex;flex-wrap:wrap;gap:.5em;margin:.4em 0 1em}
+.chips button{min-height:56px;padding:.3em 1em;border-radius:28px;background:#fff;border:2px solid rgba(43,36,64,.3);text-align:left;display:inline-flex;align-items:center;gap:.5em;font-weight:600}
+.chips button[aria-pressed=true]{background:#E2F6EF;border-color:#0D7A72;color:#0A5C56;font-weight:800}
+.chips button .ic{font-size:1.2em;opacity:.25}.chips button[aria-pressed=true] .ic{opacity:1}
+.panel.wide{width:min(60em,100%)}
+
+/* 쿠폰함: 코르크 게시판, 줄에 집게로 걸린 쿠폰 */
+.pg-box{color:var(--ink);background:
+  radial-gradient(circle at 12px 14px,rgba(110,62,20,.35) 1.5px,transparent 2.5px) 0 0/31px 37px,
+  radial-gradient(circle at 5px 22px,rgba(255,235,200,.35) 1.5px,transparent 2.5px) 0 0/43px 29px,#C99458;
+  box-shadow:0 0 0 .7em #8A5A2B inset}
+.pg-box .top{padding:1.2em 1.9em .6em}.pg-box .body{padding:.2em 1.9em 1.9em}
+.pg-box .sum{font-size:1.25em;font-weight:800;background:var(--paper);padding:.3em .9em;border-radius:.5em;transform:rotate(-1deg);box-shadow:0 .2em 0 rgba(0,0,0,.15)}
+.boxbar{display:flex;flex-wrap:wrap;align-items:center;gap:.6em;margin-bottom:1.1em}
+.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(12em,1fr));grid-auto-rows:10.6em;gap:2.2em .9em;padding-top:1.1em;
+  background:repeating-linear-gradient(to bottom,transparent 0 .95em,#5A3514 .95em 1.12em,transparent 1.12em 11.8em)}
+.hang{position:relative;transform-origin:50% 0;transition:transform .3s}
+.hang:nth-child(3n+1){transform:rotate(-1.6deg)}.hang:nth-child(3n){transform:rotate(1.4deg)}
+.hang::before{content:"";position:absolute;left:50%;top:-1.25em;width:.8em;height:1.9em;margin-left:-.4em;border-radius:.2em;background:linear-gradient(90deg,#E9BD86,#C98B52);
+  box-shadow:0 0 0 2px rgba(90,53,20,.5);z-index:2}
+.hang .tk{height:100%;width:100%;box-shadow:0 .35em .5em rgba(60,30,5,.3);cursor:pointer}
+.hang .tk .when{margin-top:auto;font-size:.8em;color:var(--ink2);padding:0 .5em .5em}
+.hang .del{position:absolute;right:-.5em;bottom:-.7em;width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid rgba(43,36,64,.3);display:grid;place-items:center;z-index:3;color:#B3261E;font-size:1.2em}
+.stampmark{position:absolute;right:.5em;bottom:1.7em;width:4.9em;height:4.9em;border-radius:50%;border:.28em solid #D2362B;color:#D2362B;display:grid;place-content:center;text-align:center;
+  font-weight:800;font-size:.95em;line-height:1.15;transform:rotate(-14deg);background:rgba(255,253,246,.9);pointer-events:none;z-index:2}
+.stampmark small{display:block;font-size:.62em}
+.stamping .stampmark{animation:stampIn .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stampIn{from{transform:rotate(-14deg) scale(2.6);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+.who{margin:1.2em 0 .5em;font-weight:800;font-size:1.15em;background:var(--paper);display:inline-block;padding:.15em .8em;border-radius:.4em}
+.pg-box .emptybox{background:var(--paper);border-radius:1em;padding:2em;text-align:center;max-width:32em;margin:2em auto;line-height:1.6;transform:rotate(-1deg)}
+
+/* 설정: 차분한 모눈종이 */
+.pg-settings{color:var(--ink);background:linear-gradient(rgba(13,122,114,.09) 1px,transparent 1px) 0 0/2em 2em,linear-gradient(90deg,rgba(13,122,114,.09) 1px,transparent 1px) 0 0/2em 2em,#E9F7F3}
+.setgrid{columns:2 24em;column-gap:1.2em}.setgrid .card{break-inside:avoid;margin-bottom:1.2em}
+.setgrid .row:last-child{border-bottom:0}
+
+/* 어린이날 모드 준비: 축제 */
+.pg-event,.pg-eventDone{color:var(--ink);background:radial-gradient(circle at 20px 20px,rgba(255,255,255,.6) 4px,transparent 5px) 0 0/64px 64px,linear-gradient(#BFE6FF,#FFF1D6)}
+.flags{flex:none;height:3.4em;margin-top:-.4em;background:
+  conic-gradient(from -20deg at 50% 100%,#FF6B6B 0 40deg,transparent 0) 0 0/9.6em 2.8em repeat-x,
+  conic-gradient(from -20deg at 50% 100%,#FFC53D 0 40deg,transparent 0) 2.4em 0/9.6em 2.8em repeat-x,
+  conic-gradient(from -20deg at 50% 100%,#3CCB8F 0 40deg,transparent 0) 4.8em 0/9.6em 2.8em repeat-x,
+  conic-gradient(from -20deg at 50% 100%,#4AA8FF 0 40deg,transparent 0) 7.2em 0/9.6em 2.8em repeat-x;border-top:.25em solid #5236A8}
+.evgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.2em;align-items:start;max-width:76em;margin:0 auto}
+.poolrow{display:grid;grid-template-columns:auto 1fr auto;gap:.6em;align-items:center;padding:.35em 0;border-bottom:1px solid rgba(43,36,64,.1)}
+.poolrow .tg{min-width:4.6em;height:2em;border-radius:.5em}
+.poolrow .stepper button{width:56px;height:56px}.poolrow .stepper output{font-size:1.2em;min-width:1.8em}
+.match{font-weight:800;padding:.5em .9em;border-radius:.7em;background:#E2F6EF;color:#0A5C56;margin:.7em 0}.match.bad{background:#FDE4E1;color:#8C1D18}
+.done h1{font-size:clamp(40px,5vw,96px);text-align:center;font-weight:800;margin:.2em 0 .1em;letter-spacing:-.03em}
+.done .sub{text-align:center;font-size:1.4em;margin-bottom:1em}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:.6em;max-width:80em;margin:0 auto}
+.results div{background:var(--paper);border-radius:.8em;padding:.5em .8em;display:flex;align-items:center;gap:.6em;box-shadow:0 .2em 0 rgba(43,36,64,.1)}
+.results div b{flex:none;min-width:3.4em}.results .tg{width:1.5em;height:1.5em;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(43,36,64,.3)}
+
+/* 인쇄물·선생님께: 책상 위 종이 */
+.pg-print{color:var(--ink);background:#DDE5EE}
+.pg-guide{color:var(--ink);background:#F7E3D8 repeating-linear-gradient(135deg,transparent 0 1.2em,rgba(224,87,127,.10) 1.2em 2.4em)}
+.printwrap{display:grid;grid-template-columns:minmax(16em,22em) minmax(0,1fr);gap:1.2em;align-items:start}
+.popts{position:sticky;top:0}
+.popts .kinds{display:grid;gap:.5em}
+.popts .kinds button{min-height:64px;padding:.4em 1em;border-radius:1em;background:#fff;border:2px solid rgba(43,36,64,.25);text-align:left;display:flex;align-items:center;gap:.7em;font-weight:700}
+.popts .kinds button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.popts .kinds button:disabled{opacity:.45;cursor:default}
+.popts .kinds .ic{font-size:1.5em}
+.sheets{display:flex;flex-direction:column;align-items:center;gap:24px;transform-origin:0 0}
+.sheet{position:relative;width:210mm;height:297mm;background:#fff;color:#000;box-shadow:0 4px 18px rgba(30,40,60,.3);overflow:hidden;flex:none;font-size:11pt;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet .credit{position:absolute;left:0;right:0;bottom:4mm;text-align:center;font-size:7.5pt;color:#555}
+/* 인쇄용 무늬: 흑백에서도 구분돼요 (일반은 민무늬, 반짝은 별, 무지개는 줄) */
+.pp-normal{background:#fff}
+.pp-sparkle{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='32'%3E%3Cpath d='M10 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM30 17l1.600 3.900 3.900 1.600-3.900 1.600L30 28l-1.600-3.900-3.900-1.600 3.900-1.600z' fill='%23F2A900' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") 0 0/9mm 7.2mm}
+.pp-rainbow{background:repeating-linear-gradient(112deg,#000 0 .5mm,#FF8F8F .5mm 2.500mm,#000 2.500mm 3mm,#fff 3mm 5mm,#000 5mm 5.500mm,#8CC8FF 5.500mm 7.500mm,#000 7.500mm 8mm,#fff 8mm 10mm)}
+.cards8{display:grid;grid-template-columns:92mm 92mm;grid-auto-rows:66mm;gap:4mm;padding:10.500mm 11mm}
+.pcard{border:.5mm solid #000;border-radius:3mm;overflow:hidden;display:flex;flex-direction:column;text-align:center}
+.pcard .pb{height:11mm;border-bottom:.5mm solid #000;display:flex;align-items:center;justify-content:space-between;padding:0 3mm;flex:none}
+.pcard .pb span{background:#fff;border:.4mm solid #000;border-radius:5mm;padding:.3mm 3mm;font-weight:800;font-size:10pt}
+.pcard .pn{font-size:19pt;font-weight:800;line-height:1.2;padding:4mm 4mm 0;word-break:keep-all;flex:1;display:flex;align-items:center;justify-content:center}
+.pcard .pd{font-size:10pt;padding:1mm 5mm 2mm;word-break:keep-all;line-height:1.3}
+.pcard .pf{display:flex;justify-content:space-between;font-size:9pt;padding:2mm 4mm 2.500mm;border-top:.3mm dashed #000}
+.menu{padding:16mm 16mm 12mm}
+.menu h1{font-size:30pt;text-align:center;font-weight:800;letter-spacing:-.5pt}
+.menu .lead{text-align:center;font-size:12pt;margin:2mm 0 6mm}
+.menu h2{display:flex;align-items:center;gap:3mm;font-size:15pt;font-weight:800;margin:6mm 0 2.500mm}
+.menu h2 i{flex:1;height:8mm;border:.5mm solid #000;border-radius:2mm}
+.menu ul{list-style:none;columns:2;column-gap:8mm}
+.menu li{break-inside:avoid;padding:1.600mm 0;border-bottom:.3mm dotted #666;line-height:1.3}
+.menu li b{display:block;font-size:13pt}.menu li span{font-size:9.500pt;color:#333}
+.rounds{display:grid;grid-template-columns:repeat(3,62mm);grid-auto-rows:62mm;gap:6mm 2mm;padding:14mm 10mm;justify-content:center}
+.round{border:.4mm dashed #000;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7mm 7mm;position:relative;overflow:hidden}
+.round::before{content:"";position:absolute;inset:1.500mm;border-radius:50%;border:.4mm solid #000}
+.round .rt{position:relative;z-index:1;font-size:8.500pt;font-weight:800;border:.4mm solid #000;border-radius:4mm;padding:.2mm 3mm;margin-bottom:1.500mm;background:#fff}
+.round .rn{position:relative;z-index:1;font-size:13pt;font-weight:800;line-height:1.2;word-break:keep-all;background:#fff;padding:0 1mm}
+.round .rd{position:relative;z-index:1;font-size:8pt;line-height:1.25;margin-top:1mm;word-break:keep-all;background:#fff}
+.round .ring{position:absolute;inset:1.500mm;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4mm),#000 calc(100% - 3.900mm));mask:radial-gradient(closest-side,transparent calc(100% - 4mm),#000 calc(100% - 3.900mm))}
+.evtable{padding:16mm}
+.evtable h1{font-size:22pt;font-weight:800;margin-bottom:1mm}.evtable p{font-size:10pt;margin-bottom:5mm}
+.evtable table{width:100%;border-collapse:collapse;font-size:10.500pt}
+.evtable th,.evtable td{border:.3mm solid #000;padding:1.300mm 2.500mm;text-align:left}.evtable th{background:#eee}
+.gsheet{padding:13mm 15mm 10mm;font-size:9.600pt;line-height:1.48}
+.gsheet h1{font-size:21pt;font-weight:800;display:flex;align-items:center;gap:3mm;letter-spacing:-.4pt}
+.gsheet h1 svg{width:11mm;height:11mm}
+.gsheet .lead{font-size:10.500pt;margin:1.500mm 0 3.500mm;color:#222}
+.gsheet h2{font-size:12.500pt;font-weight:800;margin:3.400mm 0 1.300mm;display:flex;align-items:center;gap:2mm}
+.gsheet h2 .ic{width:5mm;height:5mm;stroke-width:2.4}
+.gsheet ol,.gsheet ul{padding-left:5mm}.gsheet li{margin:.5mm 0}
+.gsheet .two{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.gsheet .bx{border:.4mm solid #000;border-radius:3mm;padding:2.500mm 3.500mm}
+.gsheet .bx.no{border-style:dashed}
+.gsheet .why{background:#FFF4CF;border:.4mm solid #000;border-radius:3mm;padding:2.500mm 4mm;margin-top:3.400mm}
+.gsheet .why dl{display:grid;grid-template-columns:auto 1fr;gap:.8mm 3mm}.gsheet .why dt{font-weight:800;white-space:nowrap}
+.gsheet .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;list-style:none;padding:0;counter-reset:s}
+.gsheet .steps li{border:.4mm solid #000;border-radius:3mm;padding:2mm 3mm 2mm 10.500mm;position:relative;counter-increment:s;margin:0}
+.gsheet .steps li::before{content:counter(s);position:absolute;left:2.500mm;top:2.200mm;width:6mm;height:6mm;border-radius:50%;background:#000;color:#fff;font-weight:800;display:grid;place-items:center}
+
+/* 큰 글씨 안내창: 오늘의 손, 누구의 캡슐 */
+.panel.big{width:min(1100px,100%);text-align:center;padding:5vh 4vw}
+.panel.big h2{justify-content:center;font-size:clamp(30px,4.2vw,64px)}
+.panel.big .num{font-size:clamp(120px,24vh,300px);font-weight:800;line-height:1.1;color:var(--m2);font-variant-numeric:tabular-nums}
+.panel.big .nm2{font-size:clamp(28px,3.4vw,56px);font-weight:800;min-height:1.3em}
+.panel.big .btns{justify-content:center;margin-top:3vh}
+.panel.big .pbtn{min-height:72px;font-size:clamp(22px,2vw,36px);padding:0 1.4em;border-radius:40px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(110px,11vw,190px),1fr));gap:.7em;margin:3vh 0;max-height:56vh;overflow:auto;padding:4px}
+.names button{min-height:72px;border-radius:18px;background:#fff;border:3px solid rgba(43,36,64,.25);font-size:clamp(22px,2vw,34px);font-weight:800;word-break:keep-all;padding:.2em .4em}
+.names button:hover{background:#FFF1C9}
+
+@media (max-width:1000px){.shop,.printwrap,.evgrid{grid-template-columns:1fr}.editor,.popts{position:static}}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{height:auto;overflow:visible;background:#fff}
+  #stage,#fx,#toast,#panelBack,#page .top,.popts{display:none!important}
+  #page{position:static;display:block;overflow:visible;background:none!important;box-shadow:none!important;font-size:11pt}
+  #page .body{overflow:visible;padding:0}
+  .printwrap{display:block}
+  .sheets{display:block;zoom:1!important;transform:none!important;width:auto!important;height:auto!important}
+  .sheet{box-shadow:none;margin:0;height:296.4mm;break-after:page;page-break-after:always;break-inside:avoid}
+  #pv{width:auto!important;max-width:none!important;margin:0!important}
+  #say{display:none}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+}
+
+/* 메뉴: 색색의 아이콘 */
+#menu button{background:rgba(255,255,255,.82)}
+#menu button i{width:40px;height:40px;border-radius:12px;background:var(--mc,#7A7068);color:#fff;display:grid;place-items:center;flex:none;margin-left:-8px}
+#menu button i .ic{font-size:25px}
+#menu #soundBtn{background:rgba(255,255,255,.5);font-size:19px}
+.maker{margin:1.8em 0 0;text-align:center;font-size:.92em;line-height:1.7;opacity:.9}.maker a{color:inherit}
+.pg-shop .pbtn.dark{background:#FFD84D;border-color:#FFD84D;color:var(--ink)}
+.pg-guide #pv{max-width:1150px;margin:0 auto}
+.hang button.tk{font:inherit}
+.popts .kinds small{color:inherit}
+.pg-box .body{display:flex;flex-direction:column}.pg-box .body>*{flex:none}.pg-box .body>.note{align-self:flex-start}.pg-box .maker{margin-top:auto;padding-top:2em}
+.hang .tkn,.hang .tkd{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none}
+.hang .tkd{padding-bottom:0}
+#evStop{background:#fff;color:var(--ink);border:3px solid var(--m2);box-shadow:0 5px 0 rgba(43,36,64,.18);opacity:1}
+body.strip #toast{bottom:calc(var(--S,1) * 128px)}
+.names{padding:8px}
+@media print{.maker{display:none}}
+
 </style>
 </head>
 
@@ -278,7 +530,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:5px solid #FFB300;outline-
     <div id="scene">
       <!-- 뒤쪽 장식: 차양, 창문, 화분, 미끄럼틀, 그릇, 손잡이 받침 -->
       <svg viewBox="0 0 1440 1080" aria-hidden="true">
-        <g id="awning"></g>
+        <g id="awning"></g><g id="bunting"></g>
         <!-- 창문(넓은 화면에서만 보여요) -->
         <g transform="translate(-232 150)">
           <rect width="204" height="300" rx="14" fill="#fff"/>
@@ -369,9 +621,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:5px solid #FFB300;outline-
         </svg>
       </div>
       <button id="go"></button>
+      <div id="strip" hidden></div>
+      <div id="tag" hidden></div>
+      <p id="maker"></p>
     </div>
 
     <nav id="menu" aria-label="메뉴"></nav>
+    <button id="evStop" hidden></button>
   </section>
 
   <!-- ═════════ 캡슐 열기 · 쿠폰 공개 ═════════ -->
@@ -390,6 +646,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:5px solid #FFB300;outline-
     <div id="flash"></div>
   </section>
 </div>
+
+<!-- 선생님 화면(쿠폰 가게, 쿠폰함, 설정…)이 여기에 그려져요 -->
+<div id="page" hidden></div>
 
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="panelBack" hidden></div>
@@ -439,13 +698,27 @@ const ICONS = {
   play: 'M8 5l11 7-11 7z',
   people: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.500 19a5.500 5.500 0 0 1 11 0M16 5.300a3 3 0 0 1 0 5.400M17.500 14a5.500 5.500 0 0 1 3 5',
   reset: 'M4 12a8 8 0 1 0 2.700-6M4 3v5h5',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  trash: 'M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500',
+  check: 'M5 12.500l4.500 4.500L19 7.500',
+  down: 'M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14',
+  up: 'M12 15V4M7.500 8.500L12 4l4.500 4.500M5 19.500h14',
+  bulb: 'M9 17.500h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.600.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z',
+  pause: 'M8 5v14M16 5v14',
+  next: 'M9 5l7 7-7 7',
+  hand: 'M8 13V6a1.500 1.500 0 0 1 3 0v5M11 11V4.500a1.500 1.500 0 0 1 3 0V11M14 11V6a1.500 1.500 0 0 1 3 0v8a6 6 0 0 1-6 6h-.500a6 6 0 0 1-5-2.700L3.500 14a1.500 1.500 0 0 1 2.500-1.600L8 15',
+  target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 11.500a.500.500 0 1 0 0 1 .500.500 0 0 0 0-1z',
+  list: 'M8.500 6h11M8.500 12h11M8.500 18h11M4.500 6h.010M4.500 12h.010M4.500 18h.010',
+  shuffle: 'M4 7h3.500c5 0 4 10 9 10H20M17.500 14.500L20 17l-2.500 2.500M4 17h3.500c1.400 0 2.300-.800 3-1.900M13.200 9c.800-1.200 1.800-2 3.300-2H20M17.500 4.500L20 7l-2.500 2.500',
+  mute: 'M4 10v4h3l5 4V6l-5 4zM16 9.500l5 5M21 9.500l-5 5',
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
 
 /* ════════════════════════════════════════════════════════════════
    1. 자료: 쿠폰·기록·설정 (이 기기 안에만 저장해요)
    ════════════════════════════════════════════════════════════════ */
-const KEY = 'lucky-capsule-v1';
+const KEY = 'lucky-capsule';
 const TIERS = {
   normal:  { label: '일반',   icon: 'plain',   ko: '일반' },
   sparkle: { label: '반짝',   icon: 'star',    ko: '반짝' },
@@ -461,7 +734,7 @@ function catalog() {
 function freshState() {
   return {
     v: 1,
-    coupons: catalog().filter(c => c.qty > 0).map(c => ({ id: uid(), ...c })),
+    coupons: catalog().filter(c => c.qty > 0).map(c => ({ id: uid(), ...c, full: c.qty })),
     log: [],
     settings: {
       sound: true, reduceMotion: false, shortFx: false,
@@ -469,25 +742,47 @@ function freshState() {
       praiseMix: false, praises: [...DEFAULT_PRAISES],
       goal: { on: false, name: '', cells: 10, filled: 0 },
     },
+    handBag: [],
     event: null,
   };
 }
+/* 저장된 자료·백업 파일을 읽을 때: 모양이 맞는지 살피고 빠진 곳을 채워요 */
+function normalize(s) {
+  if (!s || typeof s !== 'object' || s.v !== 1 || !Array.isArray(s.coupons)) return null;
+  const f = freshState(), st = s.settings || {}, str = (x, n = 60) => String(x == null ? '' : x).slice(0, n);
+  const id = x => str(x || uid()).replace(/[^\w-]/g, '') || uid(), tier = t => TIERS[t] ? t : 'normal', bin = b => b === 'personal' ? 'personal' : 'class';
+  const arr = (a, n) => (Array.isArray(a) ? a : []).map(x => str(x)).filter(Boolean).slice(0, n);
+  const goal = { ...f.settings.goal, ...(st.goal || {}) };
+  goal.cells = clamp(goal.cells | 0, 5, 20); goal.filled = clamp(goal.filled | 0, 0, goal.cells); goal.name = str(goal.name, 18); goal.on = !!goal.on;
+  const out = { v: 1, handBag: (Array.isArray(s.handBag) ? s.handBag : []).map(Number).filter(n => n > 0), event: null };
+  out.settings = { ...f.settings, ...st, goal, roster: arr(st.roster, 60), praises: Array.isArray(st.praises) ? arr(st.praises, 200) : f.settings.praises,
+    studentCount: clamp((st.studentCount | 0) || 24, 1, 40) };
+  out.coupons = s.coupons.filter(c => c && typeof c === 'object').map(c => ({ id: id(c.id), bin: bin(c.bin), tier: tier(c.tier), name: str(c.name), desc: str(c.desc, 80),
+    qty: clamp(c.qty | 0, 0, 99), full: clamp((c.full || c.qty) | 0, 1, 99) }));
+  out.log = (Array.isArray(s.log) ? s.log : []).filter(e => e && typeof e === 'object').map(e => {
+    const o = { id: id(e.id), couponId: e.couponId ? id(e.couponId) : null, name: str(e.name), desc: str(e.desc, 80), tier: tier(e.tier), bin: bin(e.bin), at: +e.at || Date.now(), used: !!e.used };
+    if (o.used) o.usedAt = +e.usedAt || o.at;
+    if (e.who) o.who = str(e.who); if (e.event) o.event = str(e.event); if (e.praise) o.praise = str(e.praise, 80);
+    return o;
+  });
+  const E = s.event;
+  if (E && typeof E === 'object' && Array.isArray(E.names) && Array.isArray(E.order) && Array.isArray(E.pool) && Array.isArray(E.results)) {
+    const names = E.names.map(x => str(x)), order = E.order.map(n => n | 0).filter(n => n >= 0 && n < names.length);
+    out.event = { title: str(E.title, 14) || '어린이날 캡슐', names, order, idx: clamp(E.idx | 0, 0, order.length), done: !!E.done,
+      pool: E.pool.filter(c => c && typeof c === 'object').map(c => ({ name: str(c.name), desc: str(c.desc, 80), tier: tier(c.tier), qty: clamp(c.qty | 0, 0, 99) })),
+      results: E.results.filter(r => r && typeof r === 'object').map(r => ({ who: str(r.who), name: str(r.name), tier: tier(r.tier) })) };
+  }
+  return out;
+}
 function loadState() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.v === 1 && Array.isArray(s.coupons)) {
-      const f = freshState();
-      s.settings = { ...f.settings, ...s.settings, goal: { ...f.settings.goal, ...(s.settings || {}).goal } };
-      s.log = s.log || [];
-      return s;
-    }
-  } catch (e) { /* 저장된 것이 없거나 읽을 수 없으면 새로 시작 */ }
+  try { const s = normalize(JSON.parse(localStorage.getItem(KEY))); if (s) return s; }
+  catch (e) { /* 저장된 것이 없거나 읽을 수 없으면 새로 시작 */ }
   return freshState();
 }
 let state = loadState();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 저장 공간이 없어도 뽑기는 계속 */ } }
 
-const ui = { bin: 'class', phase: 'idle', cur: null };
+const ui = { bin: 'class', phase: 'idle', cur: null, mode: 'normal', who: null, hand: null };   // mode: 'normal' 또는 'event'(어린이날 모드)
 const remaining = bin => state.coupons.filter(c => c.bin === bin).reduce((n, c) => n + Math.max(0, c.qty | 0), 0);
 function drawCoupon(bin) {
   const pool = state.coupons.filter(c => c.bin === bin && c.qty > 0);
@@ -510,7 +805,7 @@ function fit() {
   W = vw / S; H = vh / S;
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
-  stage.style.transform = `scale(${S})`;
+  stage.style.transform = `scale(${S})`; document.documentElement.style.setProperty('--S', S.toFixed(4));
   Globe.resize(); FX.resize();
 }
 
@@ -830,6 +1125,7 @@ const Snd = (() => {
     },
     warm() { [523, 659, 784].forEach((f, i) => bell(f, i * .13, .14, 1.2)); bell(1047, .42, .12, 1.4); },             // 칭찬 한마디
     soft() { tone(660, { d: .12, g: .12, type: 'triangle' }); },
+    stamp() { tone(120, { to: 58, d: .17, g: .55 }); noise({ d: .08, f: 800, q: .8, g: .36, type: 'lowpass' }); },   // 도장: 쿵
   };
 })();
 
@@ -837,8 +1133,10 @@ const Snd = (() => {
    7. 홈 화면
    ════════════════════════════════════════════════════════════════ */
 const scene = $('#scene'), wheel = $('#crank svg'), goBtn = $('#go'), roller = $('#roller');
-const MENU = [['shop', '쿠폰 가게'], ['box', '쿠폰함'], ['flag', '어린이날 모드'], ['print', '인쇄물'], ['letter', '선생님께'], ['gear', '설정']];
-const MENU_KEY = { shop: 'shop', box: 'box', flag: 'event', print: 'print', letter: 'guide', gear: 'settings' };
+const MENU = [
+  ['shop', 'shop', '쿠폰 가게', '#F2A93B'], ['box', 'box', '쿠폰함', '#2FB386'], ['event', 'flag', '어린이날 모드', '#FF7A6B'],
+  ['print', 'print', '인쇄물', '#4D9DF0'], ['guide', 'letter', '선생님께', '#E0577F'], ['settings', 'gear', '설정', '#7A7068'],
+];
 
 function buildHome() {
   let aw = '<rect x="278" y="0" width="884" height="18" rx="9" fill="var(--m2)"/>';
@@ -847,28 +1145,84 @@ function buildHome() {
     aw += `<rect x="${x}" y="8" width="72" height="78" fill="${f}"/><circle cx="${x + 36}" cy="84" r="36" fill="${f}"/>`;
   }
   $('#awning').innerHTML = aw + '<rect x="288" y="8" width="864" height="10" fill="#2B2440" opacity=".12"/>';
+  /* 어린이날 모드의 깃발 장식 */
+  const cols = ['#FF6B6B', '#FFC53D', '#3CCB8F', '#4AA8FF', '#B28CFF', '#FF9A3D'];
+  let line = '', flags = '';
+  for (let s = 0; s < 3; s++) {
+    const x0 = -300 + s * 680, at = u => [x0 + u * 680, 12 + 66 * Math.sin(Math.PI * u)];
+    for (let i = 0; i <= 10; i++) {
+      const [x, y] = at(i / 10); line += (i ? 'L' : 'M') + x.toFixed(0) + ' ' + y.toFixed(1);
+      if (i < 10) { const [fx, fy] = at((i + .5) / 10); flags += `<path d="M${fx - 27} ${(fy - 2).toFixed(1)}h54l-27 54z" fill="${cols[(s * 10 + i) % 6]}"/>`; }
+    }
+  }
+  $('#bunting').innerHTML = flags + `<path d="${line}" fill="none" stroke="#5236A8" stroke-width="5" stroke-linecap="round"/>`;
   goBtn.innerHTML = icon('turn') + '손잡이 돌리기';
-  $('#menu').innerHTML = MENU.map(([ic, label]) => `<button data-go="${MENU_KEY[ic]}">${icon(ic)}${label}</button>`).join('');
+  $('#menu').innerHTML = MENU.map(([key, ic, label, col]) => `<button data-go="${key}" style="--mc:${col}"><i>${icon(ic)}</i>${label}</button>`).join('')
+    + '<button id="soundBtn"></button>';
   $$('[data-go="shop"]').forEach(b => { if (!b.innerHTML) b.innerHTML = icon('shop') + '쿠폰 가게'; });
   $('#tabs').children[0].insertAdjacentHTML('afterbegin', icon('people'));
   $('#tabs').children[1].insertAdjacentHTML('afterbegin', icon('heart'));
+  $('#evStop').innerHTML = icon('pause') + '멈추기';
+  $('#maker').textContent = `만든 이 ${MAKER}` + (MAKER_INSTA ? ` · 인스타그램 @${MAKER_INSTA}` : '');
 }
+
+/* 어린이날 모드에서 쓰는 작은 도구 */
+const evLeft = () => state.event ? state.event.order.length - state.event.idx : 0;
+const evWho = () => { const E = state.event; return E && E.idx < E.order.length ? E.names[E.order[E.idx]] : ''; };
+const countNow = () => ui.mode === 'event' ? evLeft() : remaining(ui.bin);
+
+function showCount() {
+  const n = countNow();
+  $('#left').textContent = n;
+  $('#refill').hidden = n > 0 || ui.mode === 'event';
+  return n;
+}
+function drawStrip() {
+  const el = $('#strip'), g = state.settings.goal, E = ui.mode === 'event' ? state.event : null;
+  let full = false;
+  if (E && evLeft() > 0) {
+    const n = E.order.length;
+    el.innerHTML = `<span class="evp">${n}명 중 ${E.idx + 1}번째</span><span class="evn">${esc(evWho())}</span><span class="bar"><b style="width:${E.idx / n * 100}%"></b></span>`;
+    el.hidden = false;
+  } else if (!E && g.on) {
+    full = g.filled >= g.cells;
+    let cells = ''; for (let i = 0; i < g.cells; i++) cells += `<i class="${i < g.filled ? 'f' : ''}"></i>`;
+    el.innerHTML = `<span class="gl">${full ? '캡슐을 뽑을 수 있어요!' : esc(g.name || '우리 반 목표')}</span><span class="cells" role="img" aria-label="${g.cells}칸 중 ${g.filled}칸">${cells}</span>
+      <button data-goal="-1" aria-label="한 칸 빼기">${icon('minus')}</button><button data-goal="1">${icon('plus')}한 칸</button>`;
+    el.hidden = false;
+  } else el.hidden = true;
+  document.body.classList.toggle('strip', !el.hidden);
+  $('#lamp').classList.toggle('on', full);
+  goBtn.classList.toggle('locked', !E && g.on && !full);
+}
+function drawTag() {
+  const el = $('#tag'); let t = '';
+  if (ui.mode !== 'event') {
+    if (ui.bin === 'personal' && ui.who) t = icon('heart') + esc(ui.who) + '의 캡슐';
+    else if (ui.bin === 'class' && ui.hand) t = icon('hand') + '오늘의 손 ' + esc(ui.hand);
+  }
+  el.hidden = !t;
+  el.innerHTML = t ? t + `<button data-untag aria-label="취소">${icon('close')}</button>` : '';
+}
+function drawSound() { $('#soundBtn').innerHTML = `<i style="--mc:#9A93AD">${icon(state.settings.sound ? 'sound' : 'mute')}</i>${state.settings.sound ? '소리 켬' : '소리 끔'}`; }
+
 function refreshHome(drop) {
-  document.body.classList.toggle('bin-personal', ui.bin === 'personal');
-  $('#tabs').hidden = !state.settings.personalOn;
+  const E = ui.mode === 'event' ? state.event : null, s = state.settings;
+  if (!s.personalOn && ui.bin === 'personal') ui.bin = 'class';
+  document.body.classList.toggle('bin-personal', !E && ui.bin === 'personal');
+  document.body.classList.toggle('ev', !!E);
+  $('#title').textContent = E ? E.title : APP;
+  $('#tabs').hidden = !!E || !s.personalOn;
+  $('#menu').hidden = !!E; $('#evStop').hidden = !E;
   $$('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.bin === ui.bin));
   const n = showCount();
   if (Globe.count !== Math.min(n, 120) || drop) Globe.fill(n, drop);
-}
-function showCount() {
-  const n = remaining(ui.bin);
-  $('#left').textContent = n;
-  $('#refill').hidden = n > 0;
-  return n;
+  drawStrip(); drawTag(); drawSound();
 }
 function setBin(bin) {
   if (ui.phase !== 'idle' || ui.bin === bin) return;
-  ui.bin = bin; Snd.soft(); refreshHome(true);
+  ui.bin = bin; ui.who = null; ui.hand = null; Snd.soft(); refreshHome(true);
+  goBtn.focus({ preventScroll: true });       // 통을 고르면 바로 스페이스로 돌릴 수 있게
 }
 
 /* 알림: msg, 그리고 (선택) 되돌리기 */
@@ -888,13 +1242,13 @@ const say = msg => { $('#say').textContent = msg; };
 const crank = { angle: 0, progress: 0, need: 720, vel: 0, mode: 'auto', nextClick: 30, dAcc: 0, raf: 0, last: 0, praiseCap: null };
 let drag = null;
 
-function canDraw() { return ui.phase === 'idle' && $('#panelBack').hidden; }
+function canDraw() { return ui.phase === 'idle' && $('#panelBack').hidden && $('#page').hidden; }
 function startCrank(mode = 'auto') {
-  if (!canDraw()) return false;
+  if (!canDraw() || !gate()) return false;      // gate: 목표 칸, 누구의 캡슐, 오늘의 손
   Snd.unlock(); FX.clear();
   ui.phase = 'crank';
   Object.assign(crank, { progress: 0, need: state.settings.shortFx ? 360 : 720, vel: 0, mode, nextClick: 30, dAcc: 0, last: performance.now(), praiseCap: null });
-  if (remaining(ui.bin) === 0) crank.praiseCap = Globe.add('praise');   // 쿠폰이 없으면 칭찬 캡슐이 생겨요
+  if (countNow() === 0) crank.praiseCap = Globe.add('praise');   // 쿠폰이 없으면 칭찬 캡슐이 생겨요
   scene.classList.toggle('cranking', !still());
   goBtn.classList.add('down');
   wheel.style.transition = 'none';
@@ -1017,17 +1371,31 @@ function rollOut(col) {
 /* 뽑기 결과를 정하고(꽝은 없어요), 캡슐을 내보내요 */
 async function dispense() {
   ui.phase = 'dispense';
-  const c = drawCoupon(ui.bin);
   let cur;
-  if (c) {
+  const log = (c, extra) => {
     c.qty--;
-    const entry = { id: uid(), couponId: c.id, name: c.name, desc: c.desc, tier: c.tier, bin: c.bin, at: Date.now(), used: false };
-    if (state.settings.praiseMix) entry.praise = praise();
-    state.log.push(entry); save();
-    cur = { kind: 'coupon', tier: c.tier, entry };
+    const entry = { id: uid(), couponId: c.id || null, name: c.name, desc: c.desc, tier: c.tier, bin: c.bin, at: Date.now(), used: false, ...extra };
+    state.log.push(entry);
+    return { kind: 'coupon', tier: c.tier, entry };
+  };
+  if (ui.mode === 'event') {                       // 어린이날 모드: 준비해 둔 쿠폰에서, 한 명에 하나씩
+    const E = state.event, who = evWho(), pool = E.pool.filter(c => c.qty > 0);
+    let r = Math.random() * pool.reduce((n, c) => n + c.qty, 0), c = pool[pool.length - 1];
+    for (const x of pool) { r -= x.qty; if (r < 0) { c = x; break; } }
+    if (c) cur = log({ ...c, bin: 'personal' }, { who, event: E.title }), c.qty--;
+    else cur = { kind: 'praise', tier: 'praise', text: praise() };
+    E.results.push({ who, name: c ? c.name : '칭찬 한마디', tier: c ? c.tier : 'normal' });
+    E.idx++;
   } else {
-    cur = { kind: 'praise', tier: 'praise', text: praise() };
+    const c = drawCoupon(ui.bin);
+    if (c) {
+      cur = log(c, c.bin === 'personal' && ui.who ? { who: ui.who } : {});
+      if (state.settings.praiseMix) cur.entry.praise = praise();
+    } else cur = { kind: 'praise', tier: 'praise', text: praise() };
+    if (state.settings.goal.on) state.settings.goal.filled = 0;     // 목표 칸은 다시 빈칸으로
+    ui.who = null; ui.hand = null;
   }
+  save();
   ui.cur = cur;
   await sleep(180 * K());
   const col = await Globe.release(crank.praiseCap);
@@ -1161,7 +1529,7 @@ function fillCard(cur) {
     card.innerHTML = `<div class="band"><span>${icon('heart')}칭찬 한마디</span><span class="owner">${icon('people')}우리 반에게</span></div><i class="perf"></i>
       <h2 class="name">${esc(cur.text)}</h2><p class="desc">선생님의 마음이 담긴 캡슐이에요.</p><i class="sheen"></i>`;
     actions.innerHTML = `<button class="btn-main" data-act="close">${icon('heart')}고마워요</button>`;
-    $('#teacherNote').hidden = !!cur.preview || remaining(ui.bin) > 0;
+    $('#teacherNote').hidden = !!cur.preview || ui.mode === 'event' || remaining(ui.bin) > 0;
     return;
   }
   const e = cur.entry, t = TIERS[e.tier];
@@ -1171,6 +1539,9 @@ function fillCard(cur) {
     ${e.praise ? `<p class="bonus">${icon('heart')}${esc(e.praise)}</p>` : ''}<i class="sheen"></i>`;
   actions.innerHTML = cur.preview
     ? `<button class="btn-main" data-act="close">${icon('back')}미리 보기 닫기</button>`
+    : ui.mode === 'event' ? (evLeft() > 0
+      ? `<button class="btn-main" data-act="next">${icon('next')}다음 친구 차례예요</button>`
+      : `<button class="btn-main" data-act="finale">${icon('star')}모두 열었어요!</button>`)
     : `<button class="btn-main" data-act="keep">${icon('keep')}쿠폰함에 넣을게요</button><button class="btn-sub" data-act="use">${icon('stamp')}지금 쓸게요</button>`;
 }
 
@@ -1181,6 +1552,7 @@ async function closeSpot(msg) {
   spot.hidden = true; resetSpot(); FX.clear();
   $('#home').inert = false; roller.style.visibility = 'hidden';
   ui.phase = 'idle'; ui.cur = null;
+  showCount(); drawStrip(); drawTag();
   goBtn.focus({ preventScroll: true });
   if (msg) toast(msg);
 }
@@ -1190,6 +1562,10 @@ actions.addEventListener('click', e => {
   Snd.soft();
   if (act === 'use' && cur.entry) { cur.entry.used = true; cur.entry.usedAt = Date.now(); save(); closeSpot('쿠폰을 썼어요. 쿠폰함에 도장을 찍어 두었어요.'); }
   else if (act === 'keep') closeSpot('쿠폰함에 넣었어요.');
+  else if (act === 'finale') {                    // 어린이날 모드의 마지막 친구까지 열었어요
+    state.event.done = true; save(); ui.mode = 'normal';
+    closeSpot().then(() => { refreshHome(true); PAGES.eventDone.party = true; openPage('eventDone'); });
+  }
   else closeSpot();
 });
 bigcap.addEventListener('click', openCapsule);
@@ -1208,71 +1584,622 @@ function preview(tier) {
 }
 
 /* ════════════════════════════════════════════════════════════════
-   10. 선생님 화면: 설정 (다음 단계에서 더 채워져요)
+   10. 안내창(확인·고르기)과 선생님 화면의 틀
    ════════════════════════════════════════════════════════════════ */
-const panelBack = $('#panelBack');
-function openPanel(html) {
-  panelBack.innerHTML = `<div class="panel" role="dialog" aria-modal="true">${html}</div>`;
-  panelBack.hidden = false; $('#stage').inert = true;
-  const f = $('.panel button', panelBack); f && f.focus();
-}
-function closePanel() { if (panelBack.hidden) return; panelBack.hidden = true; panelBack.innerHTML = ''; $('#stage').inert = false; }
-panelBack.addEventListener('click', e => { if (e.target === panelBack) closePanel(); });
+const panelBack = $('#panelBack'), page = $('#page');
+let panelOn = null, panelClose = null, pageName = null, saveTimer = 0;
+const PAGES = {};
+const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 250); };
+const lines = t => String(t || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fmtDate = t => { const d = new Date(t || Date.now()); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 
-function openSettings() {
-  const s = state.settings;
-  const row = (key, lab, help) => `<div class="row"><span class="lab" id="l-${key}">${lab}<small>${help}</small></span>
-    <button class="sw" role="switch" aria-checked="${!!s[key]}" aria-labelledby="l-${key}" data-set="${key}"></button></div>`;
-  openPanel(`<header><h2>${icon('gear')}설정</h2><button class="pbtn" data-close>${icon('back')}이전</button></header>
-    ${row('sound', '소리', '손잡이, 캡슐, 박수 소리를 들려줘요.')}
-    ${row('reduceMotion', '움직임 줄이기', '흔들림과 꽃가루를 줄이고 차분하게 보여 줘요.')}
-    ${row('shortFx', '연출 짧게', '뽑는 시간을 절반쯤으로 줄여요.')}
-    <h3>연출 미리 보기</h3>
-    <p class="help">등급마다 캡슐이 열리는 모습이 달라요. 미리 보기는 쿠폰이 줄어들지 않아요.</p>
-    <div class="btns">
-      <button class="pbtn" data-preview="normal">${icon('plain')}일반</button>
-      <button class="pbtn" data-preview="sparkle">${icon('star')}반짝</button>
-      <button class="pbtn" data-preview="rainbow">${icon('rainbow')}무지개</button>
-      <button class="pbtn" data-preview="praise">${icon('heart')}칭찬 한마디</button>
-    </div>
-    <h3>처음부터 다시</h3>
-    <p class="help">쿠폰, 쿠폰함, 설정을 모두 지우고 처음 상태로 돌아가요.</p>
-    <div class="btns" id="resetBox"><button class="pbtn warn" data-reset="ask">${icon('reset')}처음부터 다시</button></div>`);
+function openPanel(html, o = {}) {
+  panelBack.innerHTML = `<div class="panel ${o.cls || ''}" role="dialog" aria-modal="true">${html}</div>`;
+  panelOn = o.on || null; panelClose = o.onClose || null;
+  panelBack.hidden = false; stage.inert = true; page.inert = true;
+  const f = $('[data-focus]', panelBack) || $('.panel button', panelBack); f && f.focus();
+}
+function closePanel(silent) {
+  if (panelBack.hidden) return;
+  const cb = panelClose; panelOn = panelClose = null;
+  panelBack.hidden = true; panelBack.innerHTML = ''; page.inert = false; stage.inert = !page.hidden;
+  if (page.hidden && ui.phase === 'idle') goBtn.focus({ preventScroll: true });
+  if (cb && !silent) cb();
 }
 panelBack.addEventListener('click', e => {
+  if (e.target === panelBack) return closePanel();
   const b = e.target.closest('button'); if (!b) return;
   if ('close' in b.dataset) return closePanel();
-  if (b.dataset.set) {
-    const key = b.dataset.set; state.settings[key] = !state.settings[key]; save();
-    b.setAttribute('aria-checked', state.settings[key]); if (key === 'sound' && state.settings.sound) Snd.soft();
-  } else if (b.dataset.preview) preview(b.dataset.preview);
-  else if (b.dataset.reset === 'ask') {
-    $('#resetBox').innerHTML = `<span class="lab" style="align-self:center">정말 모두 지울까요? 되돌릴 수 없어요.</span>
-      <button class="pbtn warn" data-reset="yes">${icon('reset')}네, 모두 지워요</button><button class="pbtn dark" data-reset="no">아니요</button>`;
-    $('[data-reset="no"]').focus();
-  } else if (b.dataset.reset === 'no') openSettings();
-  else if (b.dataset.reset === 'yes') {
-    try { localStorage.removeItem(KEY); } catch (_) {}
-    state = freshState(); save(); ui.bin = 'class'; closePanel(); refreshHome(true); toast('처음 상태로 돌아왔어요.');
-  }
+  if (panelOn) panelOn(b, e);
+});
+/* 물어보기: [그만두기]와 확인 버튼. 답을 기다렸다가 true/false로 알려 줘요. */
+function ask(title, text, okLabel, danger) {
+  return new Promise(res => {
+    let done = false;
+    openPanel(`<header><h2>${esc(title)}</h2></header><p class="help">${text}</p>
+      <div class="btns" style="justify-content:flex-end"><button class="pbtn" data-close data-focus>그만두기</button>
+      ${okLabel ? `<button class="pbtn ${danger ? 'warn' : 'dark'}" data-ok>${esc(okLabel)}</button>` : ''}</div>`,
+      { on: b => { if ('ok' in b.dataset) { done = true; closePanel(true); res(true); } }, onClose: () => { if (!done) res(false); } });
+  });
+}
+
+function openPage(name, arg) {
+  closePanel(); pageName = name; page.className = 'pg-' + name; page.hidden = false; stage.inert = true;
+  PAGES[name].render(arg);
+  const b = $('[data-back]', page); b && b.focus({ preventScroll: true });
+}
+function closePage() {
+  if (page.hidden) return;
+  save(); page.hidden = true; page.innerHTML = ''; pageName = null; stage.inert = false;
+  refreshHome(); goBtn.focus({ preventScroll: true });
+}
+const pageTop = (ic, title, extra = '') => `<div class="top"><button class="pbtn" data-back>${icon('back')}이전</button><h2>${icon(ic)}${title}</h2><span class="grow"></span>${extra}</div>`;
+const makerHTML = () => `<p class="maker">${APP} · 만든 이 <b>${esc(MAKER)}</b>${MAKER_INSTA ? ` · <a href="https://www.instagram.com/${encodeURIComponent(MAKER_INSTA)}/" target="_blank" rel="noopener noreferrer">인스타그램 @${esc(MAKER_INSTA)}</a>` : ''}<br>선생님들과 무료로 나누는 프로그램입니다.</p>`;
+const sheetCredit = () => `<div class="credit">${APP} · ${esc(MAKER)}${MAKER_INSTA ? ' · 인스타그램 @' + esc(MAKER_INSTA) : ''}</div>`;
+function rerender() {           // 스크롤 자리를 지키며 다시 그려요
+  const b = $('.body', page), y = b ? b.scrollTop : 0;
+  PAGES[pageName].render();
+  const nb = $('.body', page); if (nb) nb.scrollTop = y;
+}
+page.addEventListener('click', e => {
+  if (e.target.closest('[data-back]')) return closePage();
+  const b = e.target.closest('[data-a]'), p = PAGES[pageName];
+  if (b && p && p.on) p.on(b.dataset.a, b, e);
+});
+page.addEventListener('input', e => { const p = PAGES[pageName]; p && p.input && p.input(e.target); });
+page.addEventListener('change', e => { const p = PAGES[pageName]; p && p.change && p.change(e.target); });
+
+/* 작은 쿠폰 한 장 (가게·쿠폰함에서 함께 써요) */
+function ticket(c, foot = '', tag = 'div', attr = '') {
+  const t = TIERS[c.tier] || TIERS.normal;
+  return `<${tag} class="tk" ${attr}><span class="tkb pat-${c.tier}"><span>${t.label} 쿠폰</span>${c.who ? `<span>${esc(c.who)}</span>` : ''}</span>
+    <b class="tkn">${esc(c.name) || '이름 없는 쿠폰'}</b>${c.desc ? `<span class="tkd">${esc(c.desc)}</span>` : ''}${foot}</${tag}>`;
+}
+const seg = (act, cur, items) => `<div class="seg">${items.map(([v, label, pre = '']) => `<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${pre}${label}</button>`).join('')}</div>`;
+const tierItems = () => Object.keys(TIERS).map(k => [k, TIERS[k].label, `<i class="sw3 pat-${k}"></i>`]);
+const stepper = (act, val, attr = '') => `<div class="stepper"><button data-a="${act}" data-d="-1" ${attr} aria-label="하나 줄이기">${icon('minus')}</button><output>${val}</output><button data-a="${act}" data-d="1" ${attr} aria-label="하나 늘리기">${icon('plus')}</button></div>`;
+
+/* ════════════════════════════════════════════════════════════════
+   11. 뽑기 전에: 목표 칸, 누구의 캡슐, 오늘의 손
+   ════════════════════════════════════════════════════════════════ */
+function gate() {
+  if (ui.mode === 'event') { if (evLeft() > 0) return true; openPage('eventDone'); return false; }
+  const g = state.settings.goal;
+  if (g.on && g.filled < g.cells) { toast('목표 칸을 다 채우면 뽑을 수 있어요.'); return false; }
+  if (ui.bin === 'personal' && ui.who == null) { askWho(); return false; }
+  if (ui.bin === 'class' && state.settings.handOn && !ui.hand) { pickHand(); return false; }
+  return true;
+}
+const whoList = () => state.settings.roster.length ? state.settings.roster : Array.from({ length: state.settings.studentCount }, (_, i) => `${i + 1}번`);
+function askWho() {
+  openPanel(`<h2>${icon('heart')}누구의 캡슐인가요?</h2>
+    <div class="names">${whoList().map((n, i) => `<button data-who="${i}">${esc(n)}</button>`).join('')}</div>
+    <div class="btns"><button class="pbtn" data-close>${icon('back')}이전</button><button class="pbtn" data-who="-1">이름 없이 뽑기</button></div>`,
+    { cls: 'big', on: b => {
+      if (b.dataset.who === undefined) return;
+      const i = +b.dataset.who; ui.who = i < 0 ? '' : whoList()[i];
+      closePanel(); drawTag(); Snd.soft();
+      toast(ui.who ? `${ui.who}, 손잡이를 돌려요!` : '손잡이를 돌려요!');
+    } });
+}
+function pickHand() {
+  const n = state.settings.studentCount; let cur = 0, timer = 0, picked = false;
+  const draw = () => {
+    let bag = (state.handBag || []).filter(x => x <= n);
+    if (!bag.length) bag = shuffle(Array.from({ length: n }, (_, i) => i + 1));
+    cur = bag.shift(); state.handBag = bag; save();
+  };
+  const show = () => {
+    $('#handNum').textContent = cur + '번';
+    const nm = state.settings.roster[cur - 1]; $('#handNm').textContent = nm && nm !== cur + '번' ? nm : '';
+    $('#handBtns').style.visibility = 'visible'; $('[data-hand="ok"]').focus(); Snd.pop();
+  };
+  const roll = () => {
+    draw(); $('#handBtns').style.visibility = 'hidden'; $('#handNm').textContent = '';
+    if (still()) return show();
+    let i = 0; clearInterval(timer);
+    timer = setInterval(() => {
+      if (!$('#handNum')) return clearInterval(timer);
+      if (++i > 16) { clearInterval(timer); return show(); }
+      $('#handNum').textContent = (1 + Math.floor(Math.random() * n)) + '번'; Snd.tick(i % 6);
+    }, 75);
+  };
+  openPanel(`<h2>${icon('hand')}오늘의 손</h2><div class="num" id="handNum">?</div><div class="nm2" id="handNm"></div>
+    <div class="btns" id="handBtns" style="visibility:hidden"><button class="pbtn dark" data-hand="ok">${icon('check')}좋아요, 나와서 돌려요</button>
+    <button class="pbtn" data-hand="again">${icon('shuffle')}다시 뽑기</button><button class="pbtn" data-close>${icon('back')}이전</button></div>`,
+    { cls: 'big',
+      on: b => {
+        if (b.dataset.hand === 'ok') { picked = true; ui.hand = cur + '번'; closePanel(); drawTag(); }
+        else if (b.dataset.hand === 'again') { state.handBag.push(cur); roll(); }
+      },
+      onClose: () => { clearInterval(timer); if (!picked && cur) { state.handBag.unshift(cur); save(); } } });
+  roll();
+}
+$('#strip').addEventListener('click', e => {
+  const b = e.target.closest('[data-goal]'); if (!b || ui.phase !== 'idle') return;
+  const g = state.settings.goal, was = g.filled;
+  g.filled = clamp(g.filled + (+b.dataset.goal), 0, g.cells); save(); drawStrip();
+  if (g.filled > was) { Snd.unlock(); g.filled >= g.cells ? Snd.warm() : Snd.soft(); }
+  if (g.filled >= g.cells) return goBtn.focus({ preventScroll: true });   // 다 찼으면 바로 손잡이로
+  const nb = $(`[data-goal="${b.dataset.goal}"]`); nb && nb.focus();
+});
+$('#tag').addEventListener('click', e => { if (e.target.closest('[data-untag]') && ui.phase === 'idle') { ui.who = null; ui.hand = null; drawTag(); } });
+$('#evStop').addEventListener('click', () => {
+  if (ui.phase !== 'idle') return;
+  ui.mode = 'normal'; refreshHome(true); toast('멈췄어요. [어린이날 모드]에서 이어서 할 수 있어요.');
 });
 
-/* 메뉴 */
-function go(where) {
-  if (where === 'settings') return openSettings();
-  toast('이 화면은 다음 단계에서 만들어요.');
+/* ════════════════════════════════════════════════════════════════
+   12. 쿠폰 가게: 왼쪽에 진열대, 오른쪽에 지금 고치는 쿠폰 한 장
+   ════════════════════════════════════════════════════════════════ */
+const Shop = PAGES.shop = {
+  bin: 'class', sel: null,
+  list() { return state.coupons.filter(c => c.bin === this.bin); },
+  cur() { return state.coupons.find(c => c.id === this.sel); },
+  render() {
+    const per = state.settings.personalOn; if (!per) this.bin = 'class';
+    if (!this.cur() || this.cur().bin !== this.bin) this.sel = null;
+    page.innerHTML = pageTop('shop', '쿠폰 가게', per ? seg('bin', this.bin, [['class', '우리 반 캡슐', icon('people')], ['personal', '개인 캡슐', icon('heart')]]) : '')
+      + `<div class="body"><div class="shop"><section>
+        <div class="shelfHead"><p class="chance" id="chance"></p>
+          <div class="btns"><button class="pbtn dark" data-a="rec">${icon('star')}추천 쿠폰에서 고르기</button>
+          <button class="pbtn" data-a="new">${icon('plus')}내 쿠폰 만들기</button>
+          <button class="pbtn" data-a="refill">${icon('reset')}다 쓴 쿠폰 다시 채우기</button></div></div>
+        <div class="rack" id="rack"></div></section>
+        <aside class="editor card" id="editor"></aside></div>${makerHTML()}</div>`;
+    this.rack(); this.editor();
+  },
+  chance() {
+    const l = this.list(), total = l.reduce((n, c) => n + c.qty, 0);
+    if (!total) return '통이 비어 있어요. 쿠폰을 넣기 전에는 <b>칭찬 한마디</b> 캡슐이 나와요.';
+    const cnt = t => l.filter(c => c.tier === t).reduce((n, c) => n + c.qty, 0), pct = t => Math.round(cnt(t) / total * 100);
+    return `지금 <b>무지개</b> 캡슐이 나올 가능성: <b>약 ${pct('rainbow')}%</b><br><small>캡슐 ${total}개 중 무지개 ${cnt('rainbow')}개 · 반짝 약 ${pct('sparkle')}% · 일반 약 ${pct('normal')}% · 많이 넣은 쿠폰이 많이 나와요</small>`;
+  },
+  rack() {
+    $('#rack').innerHTML = this.list().map(c => `<button class="tile${c.id === this.sel ? ' on' : ''}${c.qty <= 0 ? ' out' : ''}" data-a="sel" data-id="${c.id}" aria-pressed="${c.id === this.sel}">
+      <span class="tg pat-${c.tier}"><b>${TIERS[c.tier].label}</b></span><span class="nm">${esc(c.name) || '이름 없는 쿠폰'}</span><span class="q">${c.qty > 0 ? c.qty + '개' : '다 썼어요'}</span></button>`).join('');
+    $('#chance').innerHTML = this.chance();
+  },
+  editor() {
+    const c = this.cur(), ed = $('#editor');
+    if (!c) {
+      ed.innerHTML = `<div class="empty"><div style="width:7em;margin:0 auto .8em">${capSVG('sun')}</div><h3 style="justify-content:center">고칠 쿠폰을 골라 주세요</h3>
+        <p>왼쪽 진열대에서 쿠폰을 누르면 여기에서 이름, 설명, 등급, 수량을 고칠 수 있어요. 고친 내용은 저절로 저장돼요.</p></div>`;
+      return;
+    }
+    ed.innerHTML = `<div id="edPrev">${ticket(c)}</div>
+      <label class="fld"><span>쿠폰 이름</span><input type="text" id="edName" maxlength="24" value="${esc(c.name)}"></label>
+      <label class="fld"><span>한 줄 설명</span><input type="text" id="edDesc" maxlength="46" value="${esc(c.desc || '')}"></label>
+      <div class="fld"><span>등급 <small>특별함을 나타내요. 나올 가능성은 수량이 정해요.</small></span>${seg('tier', c.tier, tierItems())}</div>
+      <div class="fld"><span>수량 <small>통에 넣을 캡슐 수예요.</small></span>${stepper('qty', c.qty)}</div>
+      ${state.settings.personalOn ? `<div class="fld"><span>어느 통에 넣을까요?</span>${seg('cbin', c.bin, [['class', '우리 반 캡슐'], ['personal', '개인 캡슐']])}</div>` : ''}
+      <div class="btns" style="margin-top:1.2em"><button class="pbtn warn" data-a="del">${icon('trash')}이 쿠폰 빼기</button></div>`;
+  },
+  on(a, b) {
+    const c = this.cur(); Snd.soft();
+    if (a === 'sel') { this.sel = b.dataset.id; this.rack(); this.editor(); }
+    else if (a === 'bin') { this.bin = b.dataset.v; this.sel = null; this.render(); }
+    else if (a === 'rec') this.rec();
+    else if (a === 'new') {
+      const n = { id: uid(), name: '새 쿠폰', desc: '', tier: 'normal', qty: 2, full: 2, bin: this.bin };
+      state.coupons.push(n); save(); this.sel = n.id; this.rack(); this.editor();
+      const i = $('#edName'); i.focus(); i.select();
+    } else if (a === 'refill') {
+      let n = 0; this.list().forEach(x => { const f = x.full || 2; if (x.qty < f) { x.qty = f; n++; } });
+      save(); this.rack(); this.editor(); toast(n ? `쿠폰 ${n}종을 다시 채웠어요.` : '모든 쿠폰이 채워져 있어요.');
+    } else if (!c) return;
+    else if (a === 'tier') { c.tier = b.dataset.v; save(); this.rack(); this.editor(); }
+    else if (a === 'qty') { c.qty = clamp(c.qty + (+b.dataset.d), 0, 30); c.full = Math.max(c.qty, 1); save(); $('#editor output').textContent = c.qty; this.rack(); }
+    else if (a === 'cbin') { c.bin = this.bin = b.dataset.v; save(); this.render(); }
+    else if (a === 'del') {
+      const i = state.coupons.indexOf(c); state.coupons.splice(i, 1); save(); this.sel = null; this.rack(); this.editor();
+      toast(`「${c.name}」 쿠폰을 뺐어요.`, () => { state.coupons.splice(i, 0, c); save(); if (pageName === 'shop') { this.sel = c.id; this.render(); } });
+    }
+  },
+  input(t) {
+    const c = this.cur(); if (!c) return;
+    if (t.id === 'edName') c.name = t.value; else if (t.id === 'edDesc') c.desc = t.value; else return;
+    saveSoon(); $('#edPrev').innerHTML = ticket(c); this.rack();
+  },
+  /* 추천 쿠폰에서 고르기: 누르면 넣고, 다시 누르면 빼요 */
+  rec() {
+    const bin = this.bin, items = catalog().filter(c => c.bin === bin);
+    const has = n => state.coupons.some(c => c.bin === bin && c.name === n);
+    openPanel(`<header><h2>${icon('star')}추천 쿠폰에서 고르기</h2><button class="pbtn dark" data-close data-focus>${icon('check')}다 골랐어요</button></header>
+      <p class="help">누르면 통에 넣고, 다시 누르면 빼요. 모두 돈이 들지 않는 경험과 선택권 쿠폰이에요.</p>`
+      + Object.keys(TIERS).map(t => `<h3><span class="tg pat-${t}" style="padding:.25em .5em;border-radius:.5em"><b>${TIERS[t].label}</b></span></h3>
+        <div class="chips">${items.filter(c => c.tier === t).map((c, i) => `<button data-rec="${items.indexOf(c)}" aria-pressed="${has(c.name)}" title="${esc(c.desc)}">${icon('check')}<span>${esc(c.name)}</span></button>`).join('')}</div>`).join(''),
+      { cls: 'wide', on: b => {
+        if (b.dataset.rec === undefined) return;
+        const it = items[+b.dataset.rec];
+        if (has(it.name)) state.coupons = state.coupons.filter(c => !(c.bin === bin && c.name === it.name));
+        else state.coupons.push({ id: uid(), ...it, qty: 2, full: 2 });
+        save(); b.setAttribute('aria-pressed', has(it.name)); Snd.soft(); Shop.sel = null; Shop.rack(); Shop.editor();
+      } });
+  },
+};
+
+/* ════════════════════════════════════════════════════════════════
+   13. 쿠폰함: 줄에 집게로 걸린 쿠폰, 쓴 쿠폰은 도장
+   ════════════════════════════════════════════════════════════════ */
+const Box = PAGES.box = {
+  tab: 'keep', by: false,
+  render() {
+    const all = state.log, keep = all.filter(e => !e.used), used = all.filter(e => e.used);
+    const per = state.settings.personalOn || all.some(e => e.bin === 'personal');
+    if (!per) this.by = false;
+    const list = (this.tab === 'keep' ? keep : used).slice().reverse();
+    let body;
+    if (!list.length) body = `<div class="emptybox"><div style="width:5em;margin:0 auto .6em">${capSVG(this.tab === 'keep' ? 'leaf' : 'sky')}</div>${this.tab === 'keep'
+      ? '<b>아직 걸린 쿠폰이 없어요.</b><br>캡슐을 뽑고 [쿠폰함에 넣을게요]를 누르면 여기에 걸려요.'
+      : '<b>아직 쓴 쿠폰이 없어요.</b><br>쿠폰을 쓴 날, 걸린 쿠폰을 눌러 [썼어요] 도장을 찍어 주세요.'}</div>`;
+    else if (this.by) body = this.groups(list);
+    else body = `<div class="lines">${list.map(e => this.card(e)).join('')}</div>`;
+    page.innerHTML = pageTop('box', '쿠폰함', `<span class="sum">우리 반이 지금까지 뽑은 캡슐 ${all.length}개</span>`) + `<div class="body">
+      <div class="boxbar">${seg('tab', this.tab, [['keep', `아직 안 쓴 쿠폰 ${keep.length}`], ['used', `쓴 쿠폰 ${used.length}`]])}
+        <span style="flex:1"></span>${per ? `<button class="pbtn" data-a="by" aria-pressed="${this.by}">${icon('list')}${this.by ? '모두 함께 보기' : '이름별로 보기 (선생님용)'}</button>` : ''}</div>
+      ${this.tab === 'keep' && list.length ? '<p class="note" style="display:inline-block;margin-bottom:.6em">쿠폰을 누르면 [썼어요] 도장이 찍혀요. 잘못 뽑은 기록은 휴지통으로 지우면 쿠폰이 통으로 돌아가요.</p>' : ''}
+      ${body}${makerHTML()}</div>`;
+  },
+  card(e) {
+    return `<div class="hang" data-id="${e.id}">${ticket(e, `<span class="when">${fmtDate(e.at)} 뽑음</span>`, 'button',
+      `data-a="${e.used ? 'unuse' : 'use'}" aria-label="${esc(e.name)}, ${e.used ? '쓴 쿠폰. 누르면 도장을 지워요' : '누르면 썼어요 도장을 찍어요'}"`)}
+      ${e.used ? `<div class="stampmark">썼어요<small>${fmtDate(e.usedAt)}</small></div>` : ''}
+      <button class="del" data-a="del" aria-label="이 기록 지우기">${icon('trash')}</button></div>`;
+  },
+  /* 이름별로 모아 보기: 명단 순서대로만 보여 줘요. 많이 받은 순서로 세우지 않아요. */
+  groups(list) {
+    const roster = state.settings.roster, out = [], grp = (title, items) => items.length && out.push(`<div><span class="who">${esc(title)}</span><div class="lines">${items.map(e => this.card(e)).join('')}</div></div>`);
+    grp('우리 반 모두', list.filter(e => e.bin !== 'personal'));
+    const pers = list.filter(e => e.bin === 'personal'), names = [...roster];
+    pers.forEach(e => { if (e.who && !names.includes(e.who)) names.push(e.who); });
+    names.forEach(n => grp(n, pers.filter(e => e.who === n)));
+    grp('이름 없이 뽑은 쿠폰', pers.filter(e => !e.who));
+    const not = roster.filter(n => !state.log.some(e => e.bin === 'personal' && e.who === n));
+    if (roster.length && not.length) out.push(`<p class="note" style="margin-top:1.4em"><b>아직 개인 캡슐을 뽑지 않은 친구</b> (선생님만 보세요)<br>${not.map(esc).join(', ')}</p>`);
+    return out.join('');
+  },
+  on(a, b) {
+    if (a === 'tab') { this.tab = b.dataset.v; return this.render(); }
+    if (a === 'by') { this.by = !this.by; return this.render(); }
+    const h = b.closest('.hang'), e = h && state.log.find(x => x.id === h.dataset.id); if (!e) return;
+    if (a === 'use') {
+      e.used = true; e.usedAt = Date.now(); save(); Snd.stamp();
+      h.classList.add('stamping'); h.insertAdjacentHTML('beforeend', `<div class="stampmark">썼어요<small>${fmtDate(e.usedAt)}</small></div>`);
+      b.dataset.a = '';
+      setTimeout(() => { if (pageName === 'box') rerender(); }, still() ? 300 : 800);
+      toast(`「${e.name}」에 [썼어요] 도장을 찍었어요.`, () => { e.used = false; delete e.usedAt; save(); if (pageName === 'box') rerender(); });
+    } else if (a === 'unuse') {
+      const at = e.usedAt; e.used = false; delete e.usedAt; save(); rerender();
+      toast('도장을 지웠어요. 아직 안 쓴 쿠폰으로 돌아갔어요.', () => { e.used = true; e.usedAt = at; save(); if (pageName === 'box') rerender(); });
+    } else if (a === 'del') {
+      const i = state.log.indexOf(e); state.log.splice(i, 1);
+      let c = null, made = false;
+      if (!e.event) {             // 쿠폰은 통으로 돌아가요
+        c = state.coupons.find(x => x.id === e.couponId);
+        if (c) c.qty++; else { made = true; c = { id: e.couponId || uid(), name: e.name, desc: e.desc, tier: e.tier, bin: e.bin, qty: 1, full: 1 }; state.coupons.push(c); }
+      }
+      save(); rerender();
+      toast(e.event ? '기록을 지웠어요.' : '기록을 지웠어요. 쿠폰은 통으로 돌아갔어요.', () => {
+        state.log.splice(i, 0, e);
+        if (c) { if (made) state.coupons.splice(state.coupons.indexOf(c), 1); else c.qty = Math.max(0, c.qty - 1); }
+        save(); if (pageName === 'box') rerender();
+      });
+    }
+  },
+};
+
+/* ════════════════════════════════════════════════════════════════
+   14. 설정과 백업
+   ════════════════════════════════════════════════════════════════ */
+PAGES.settings = {
+  render() {
+    const s = state.settings, g = s.goal;
+    const row = (key, val, lab, help) => `<div class="row"><span class="lab" id="l-${key}">${lab}<small>${help}</small></span>
+      <button class="sw" role="switch" aria-checked="${!!val}" aria-labelledby="l-${key}" data-a="tog" data-k="${key}"></button></div>`;
+    page.innerHTML = pageTop('gear', '설정') + `<div class="body"><div class="setgrid">
+      <section class="card"><h3>${icon('sound')}소리와 움직임</h3>
+        ${row('sound', s.sound, '소리', '손잡이, 캡슐, 박수 소리를 들려줘요.')}
+        ${row('reduceMotion', s.reduceMotion, '움직임 줄이기', '흔들림과 꽃가루를 줄이고 차분하게 보여 줘요.')}
+        ${row('shortFx', s.shortFx, '연출 짧게', '뽑는 시간을 절반쯤으로 줄여요.')}</section>
+      <section class="card"><h3>${icon('heart')}개인 캡슐</h3>
+        ${row('personalOn', s.personalOn, '개인 캡슐 켜기', '한 명에게 주는 캡슐통이 하나 더 생겨요. 꺼 두면 우리 반 캡슐만 나와요.')}
+        ${s.personalOn ? `<label class="fld"><span>명단 <small>한 줄에 한 명. 이름 대신 번호만 써도 돼요. 이 컴퓨터에만 저장돼요.</small></span>
+          <textarea id="roster" placeholder="예)&#10;1번&#10;2번&#10;김하늘">${esc(s.roster.join('\n'))}</textarea></label>
+          <div class="btns"><button class="pbtn" data-a="nums">${icon('list')}1번부터 ${s.studentCount}번까지 번호로 채우기</button></div>
+          <p class="note" style="margin-top:.8em">개인 캡슐은 비교가 생기기 쉬워요. 한 학기 동안 모두가 한 번은 뽑도록 살펴 주세요.</p>` : ''}</section>
+      <section class="card"><h3>${icon('hand')}오늘의 손</h3>
+        ${row('handOn', s.handOn, '"오늘의 손" 번호 뽑기', '손잡이를 돌릴 친구의 번호를 먼저 뽑아요. 모두가 한 번씩 돌아가요.')}
+        <div class="row"><span class="lab">학생 수</span>${stepper('count', s.studentCount)}</div></section>
+      <section class="card"><h3>${icon('target')}우리 반 목표 칸</h3>
+        ${row('goal.on', g.on, '목표 칸 쓰기', '칸을 다 채워야 캡슐을 뽑을 수 있어요. 꺼 두면 언제든 뽑을 수 있어요.')}
+        ${g.on ? `<label class="fld"><span>목표 이름</span><input type="text" id="goalName" maxlength="18" value="${esc(g.name)}" placeholder="예: 다 함께 책 100권 읽기"></label>
+          <div class="row"><span class="lab">칸 수<small>5칸부터 20칸까지</small></span>${stepper('cells', g.cells)}</div>
+          <p class="help" style="margin-top:.6em">홈 화면 아래의 [한 칸] 버튼으로 한 칸씩 채워요. 다 차면 기계에 불이 켜지고, 뽑고 나면 다시 빈칸이 돼요.</p>` : ''}</section>
+      <section class="card"><h3>${icon('letter')}칭찬 한마디</h3>
+        ${row('praiseMix', s.praiseMix, '칭찬 한마디 캡슐 섞기', '쿠폰 캡슐에도 칭찬 쪽지가 함께 들어 있어요.')}
+        <label class="fld"><span>칭찬 문구 <small>한 줄에 하나. 쿠폰이 다 떨어지면 이 가운데 하나가 나와요.</small></span>
+          <textarea id="praises" style="min-height:11em">${esc(s.praises.join('\n'))}</textarea></label>
+        <div class="btns"><button class="pbtn" data-a="praiseReset">${icon('reset')}기본 문구로</button></div></section>
+      <section class="card"><h3>${icon('play')}연출 미리 보기</h3>
+        <p>등급마다 캡슐이 열리는 모습이 달라요. 미리 보기는 쿠폰이 줄어들지 않아요.</p>
+        <div class="btns" style="margin-top:.7em">${[['normal', 'plain', '일반'], ['sparkle', 'star', '반짝'], ['rainbow', 'rainbow', '무지개'], ['praise', 'heart', '칭찬 한마디']]
+          .map(([k, ic, l]) => `<button class="pbtn" data-a="preview" data-v="${k}">${icon(ic)}${l}</button>`).join('')}</div></section>
+      <section class="card"><h3>${icon('down')}백업</h3>
+        <p>쿠폰, 쿠폰함, 설정은 이 컴퓨터의 브라우저에만 저장되고 어디로도 보내지 않아요. 컴퓨터를 바꾸거나 브라우저 기록을 지우기 전에 백업 파일을 내려받아 두세요.</p>
+        <div class="btns" style="margin-top:.7em"><button class="pbtn dark" data-a="backup">${icon('down')}백업 파일 내려받기</button>
+          <button class="pbtn" data-a="restore">${icon('up')}백업 파일 불러오기</button><input type="file" id="file" accept=".json,application/json" hidden></div></section>
+      <section class="card"><h3>${icon('reset')}처음부터 다시</h3>
+        <p>쿠폰, 쿠폰함, 설정을 모두 지우고 처음 상태로 돌아가요.</p>
+        <div class="btns" style="margin-top:.7em"><button class="pbtn warn" data-a="reset">${icon('trash')}모두 지우고 처음부터</button></div></section>
+    </div>${makerHTML()}</div>`;
+  },
+  async on(a, b) {
+    const s = state.settings, g = s.goal;
+    if (a === 'tog') {
+      const k = b.dataset.k;
+      if (k === 'goal.on') { g.on = !g.on; g.filled = 0; } else s[k] = !s[k];
+      save(); if (s.sound) Snd.soft(); rerender(); const nb = $(`[data-k="${k}"]`); nb && nb.focus();
+    } else if (a === 'count') { s.studentCount = clamp(s.studentCount + (+b.dataset.d), 1, 40); state.handBag = []; save(); rerender(); }
+    else if (a === 'cells') { g.cells = clamp(g.cells + (+b.dataset.d), 5, 20); g.filled = Math.min(g.filled, g.cells); save(); rerender(); }
+    else if (a === 'nums') { s.roster = Array.from({ length: s.studentCount }, (_, i) => `${i + 1}번`); save(); rerender(); }
+    else if (a === 'praiseReset') { s.praises = [...DEFAULT_PRAISES]; save(); rerender(); toast('기본 문구로 돌렸어요.'); }
+    else if (a === 'preview') { closePage(); preview(b.dataset.v); }
+    else if (a === 'backup') backup();
+    else if (a === 'restore') $('#file').click();
+    else if (a === 'reset') {
+      if (!await ask('쿠폰, 쿠폰함, 설정을 모두 지울까요?', '되돌릴 수 없어요. 어린이날 모드의 기록도 함께 지워져요.', '네, 지울게요', true)) return;
+      if (!await ask('정말 모두 지울까요?', '백업 파일을 내려받아 두었는지 한 번 더 확인해 주세요.', '네, 모두 지워요', true)) return;
+      try { localStorage.removeItem(KEY); } catch (_) {}
+      state = freshState(); save(); Object.assign(ui, { bin: 'class', mode: 'normal', who: null, hand: null });
+      closePage(); refreshHome(true); toast('처음 상태로 돌아왔어요.');
+    }
+  },
+  input(t) {
+    const s = state.settings;
+    if (t.id === 'roster') s.roster = lines(t.value).slice(0, 60);
+    else if (t.id === 'praises') s.praises = lines(t.value);
+    else if (t.id === 'goalName') s.goal.name = t.value;
+    else return;
+    saveSoon();
+  },
+  change(t) { if (t.id === 'file' && t.files[0]) restore(t.files[0]); },
+};
+function backup() {
+  const blob = new Blob([JSON.stringify({ app: 'lucky-capsule', v: 1, savedAt: new Date().toISOString(), state }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `행운캡슐-백업-${ymd()}.json`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('백업 파일을 내려받았어요. 다른 컴퓨터에서는 [백업 파일 불러오기]로 옮겨요.');
 }
+async function restore(file) {
+  let d = null;
+  try { d = JSON.parse(await file.text()); } catch (_) {}
+  const next = d && d.app === 'lucky-capsule' ? normalize(d.state) : null;
+  if (!next) return ask('이 파일은 불러올 수 없어요', '행운캡슐의 [백업 파일 내려받기]로 만든 파일(.json)인지 확인해 주세요.');
+  if (!await ask('백업 파일을 불러올까요?', `지금 이 컴퓨터에 있는 쿠폰, 쿠폰함, 설정이 백업 파일(${fmtDate(d.savedAt)} 저장)의 내용으로 바뀌어요.`, '불러오기')) return;
+  state = next; save(); Object.assign(ui, { bin: 'class', mode: 'normal', who: null, hand: null });
+  if (pageName === 'settings') rerender(); toast('백업 파일을 불러왔어요.');
+}
+
+/* ════════════════════════════════════════════════════════════════
+   15. 어린이날 모드: 모두가 한 번씩
+   ════════════════════════════════════════════════════════════════ */
+const Ev = PAGES.event = {
+  d: null, fresh: false,
+  total(d) { return d.pool.reduce((s, c) => s + (c.name.trim() ? c.qty : 0), 0); },
+  count(d) { return lines(d.names).length || d.count; },
+  /* 학생 수만큼 쿠폰을 저절로 채워요 (개인 캡슐 쿠폰에서) */
+  auto(d) {
+    const n = this.count(d);
+    let src = state.coupons.filter(c => c.bin === 'personal' && c.name.trim());
+    if (!src.length) src = catalog().filter(c => c.bin === 'personal' && c.qty > 0);
+    let use = d.same ? src.filter(c => c.tier === d.tier) : src;
+    if (!use.length) use = catalog().filter(c => c.bin === 'personal' && (!d.same || c.tier === d.tier));
+    return use.map((c, i) => ({ name: c.name, desc: c.desc || '', tier: c.tier, qty: Math.floor(n / use.length) + (i < n % use.length ? 1 : 0) }));
+  },
+  render() {
+    const E = state.event;
+    if (E && !E.done && evLeft() > 0 && !this.fresh) {
+      page.innerHTML = `<div class="flags"></div>` + pageTop('flag', '어린이날 모드') + `<div class="body"><div class="card" style="max-width:36em;margin:2em auto;text-align:center">
+        <h3 style="justify-content:center;font-size:1.5em">「${esc(E.title)}」을 하던 중이에요</h3>
+        <p style="font-size:1.15em;margin:.4em 0 1.2em">${E.order.length}명 중 ${E.idx}명이 뽑았어요. 다음 차례는 <b>${esc(evWho())}</b>예요.</p>
+        <div class="btns" style="justify-content:center"><button class="pbtn dark" data-a="resume">${icon('play')}이어서 하기</button>
+        <button class="pbtn" data-a="fresh">${icon('reset')}그만두고 새로 준비하기</button></div></div>${makerHTML()}</div>`;
+      return;
+    }
+    if (!this.d) { const s = state.settings; this.d = { title: '어린이날 캡슐', names: s.roster.join('\n'), count: s.studentCount, same: true, tier: 'sparkle', random: false }; this.d.pool = this.auto(this.d); }
+    const d = this.d, named = lines(d.names).length;
+    page.innerHTML = `<div class="flags"></div>` + pageTop('flag', '어린이날 모드') + `<div class="body"><div class="evgrid">
+      <section class="card"><h3>${icon('people')}모두가 한 번씩 뽑아요</h3>
+        <p>생일, 학기 마지막 날에도 쓸 수 있게 제목을 바꿀 수 있어요.</p>
+        <label class="fld"><span>제목</span><input type="text" id="evTitle" maxlength="14" value="${esc(d.title)}"></label>
+        <div class="fld"><span>학생 수 ${named ? `<small>명단에 ${named}명이 있어요.</small>` : ''}</span>${named ? `<output style="font-size:1.5em;font-weight:800">${named}명</output>` : stepper('count', d.count)}</div>
+        <label class="fld"><span>명단 붙여넣기 <small>선택. 한 줄에 한 명. 비워 두면 번호로 불러요.</small></span><textarea id="evNames" style="min-height:6em">${esc(d.names)}</textarea></label>
+        <div class="fld"><span>등급</span>${seg('same', d.same ? 1 : 0, [[1, '모두 같은 등급으로'], [0, '등급 섞어서']])}
+          ${d.same ? `<p class="help" style="margin-top:.5em">누구도 손해 본 기분이 들지 않게, 모두 같은 등급의 쿠폰을 받아요.</p>${seg('tier', d.tier, tierItems())}` : ''}</div>
+        <div class="fld"><span>뽑는 순서</span>${seg('random', d.random ? 1 : 0, [[0, '번호순'], [1, '무작위']])}</div>
+        ${E && E.results.length ? `<div class="btns"><button class="pbtn" data-a="last">${icon('list')}지난 결과 보기</button></div>` : ''}</section>
+      <section class="card" id="evPool"></section></div>${makerHTML()}</div>`;
+    this.pool();
+  },
+  pool() {
+    const d = this.d, n = this.count(d), total = this.total(d), ok = total >= n;
+    $('#evPool').innerHTML = `<h3>${icon('box')}쿠폰 미리 보기</h3><p>학생 수만큼 저절로 채웠어요. 이름과 수량을 바꿀 수 있어요.</p>
+      <div style="margin:.6em 0">${d.pool.map((c, i) => `<div class="poolrow"><span class="tg pat-${c.tier}"><b>${TIERS[c.tier].label}</b></span>
+        <input type="text" data-pi="${i}" maxlength="24" value="${esc(c.name)}" aria-label="쿠폰 이름">${stepper('pq', c.qty, `data-i="${i}"`)}</div>`).join('')}</div>
+      <p class="match${ok ? '' : ' bad'}">${total === n ? `쿠폰 ${total}장 · 학생 ${n}명. 딱 맞아요.` : ok ? `쿠폰 ${total}장 · 학생 ${n}명. 쿠폰이 ${total - n}장 남아요.` : `쿠폰 ${total}장 · 학생 ${n}명. 쿠폰이 ${n - total}장 모자라요.`}</p>
+      <div class="btns"><button class="pbtn dark" data-a="start">${icon('flag')}시작하기</button><button class="pbtn" data-a="auto">${icon('reset')}학생 수에 맞게 다시 채우기</button></div>`;
+  },
+  on(a, b) {
+    const d = this.d; Snd.soft();
+    if (a === 'resume') { ui.mode = 'event'; closePage(); refreshHome(true); return; }
+    if (a === 'fresh') { this.fresh = true; this.d = null; return this.render(); }
+    if (a === 'last') return openPage('eventDone');
+    if (a === 'count') { d.count = clamp(d.count + (+b.dataset.d), 1, 40); d.pool = this.auto(d); return rerender(); }
+    if (a === 'same') { d.same = !!+b.dataset.v; d.pool = this.auto(d); return rerender(); }
+    if (a === 'tier') { d.tier = b.dataset.v; d.pool = this.auto(d); return rerender(); }
+    if (a === 'random') { d.random = !!+b.dataset.v; return rerender(); }
+    if (a === 'auto') { d.pool = this.auto(d); return this.pool(); }
+    if (a === 'pq') { const c = d.pool[+b.dataset.i]; c.qty = clamp(c.qty + (+b.dataset.d), 0, 40); return this.pool(); }
+    if (a === 'start') {
+      const n = this.count(d), total = this.total(d);
+      if (total < n) return toast(`쿠폰이 ${n - total}장 모자라요. 수량을 늘리거나 [다시 채우기]를 눌러 주세요.`);
+      const nm = lines(d.names), names = nm.length ? nm : Array.from({ length: n }, (_, i) => `${i + 1}번`);
+      const order = names.map((_, i) => i); if (d.random) shuffle(order);
+      state.event = { title: d.title.trim() || '어린이날 캡슐', names, order, idx: 0, results: [], done: false,
+        pool: d.pool.filter(c => c.qty > 0 && c.name.trim()).map(c => ({ ...c })) };
+      save(); this.fresh = false; this.d = null; ui.mode = 'event'; closePage(); refreshHome(true);
+      toast(`${state.event.title} 시작! ${evWho()}부터 손잡이를 돌려요.`);
+    }
+  },
+  input(t) {
+    const d = this.d; if (!d) return;
+    if (t.id === 'evTitle') d.title = t.value;
+    else if (t.id === 'evNames') { const was = this.count(d); d.names = t.value; if (this.count(d) !== was) { d.pool = this.auto(d); this.pool(); } }
+    else if (t.dataset.pi !== undefined) d.pool[+t.dataset.pi].name = t.value;
+  },
+  change(t) { if (t.id === 'evNames') rerender(); },
+};
+PAGES.eventDone = {
+  party: false,
+  render() {
+    const E = state.event; if (!E) return closePage();
+    page.innerHTML = `<div class="flags"></div>` + pageTop('flag', esc(E.title)) + `<div class="body done">
+      <h1>모두의 캡슐이 열렸어요!</h1><p class="sub">${E.results.length}명 모두 하나씩 받았어요. 뽑은 쿠폰은 [쿠폰함]에도 걸려 있어요.</p>
+      <div class="btns" style="justify-content:center;margin-bottom:1.4em"><button class="pbtn dark" data-a="print">${icon('print')}전체 쿠폰 목록 인쇄</button>
+        <button class="pbtn" data-back>${icon('check')}마치기</button></div>
+      <div class="results">${E.results.map(r => `<div><i class="tg pat-${r.tier}"></i><b>${esc(r.who)}</b><span>${esc(r.name)}</span></div>`).join('')}</div>${makerHTML()}</div>`;
+    if (this.party) { this.party = false; if (!still()) FX.confetti(W / 2, H * .3); Snd.fanfare(); }
+  },
+  on(a) { if (a === 'print') { Print.kind = 'event'; openPage('print'); } },
+};
+
+/* ════════════════════════════════════════════════════════════════
+   16. 인쇄물: A4에 맞춰, 흑백에서도 잘 보이게
+   ════════════════════════════════════════════════════════════════ */
+function fitSheets(max = 1) {
+  const s = $('#sheets'), pv = $('#pv'); if (!s || !pv) return;
+  s.style.zoom = Math.min(max, pv.clientWidth / 794).toFixed(3);
+}
+const chunk = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
+const Print = PAGES.print = {
+  kind: 'cards', src: 'box', bin: 'class', each: false,
+  render() {
+    const hasEv = !!(state.event && state.event.results.length), per = state.settings.personalOn;
+    if (this.kind === 'event' && !hasEv) this.kind = 'cards';
+    if (!per) this.bin = 'class';
+    const kinds = [['cards', 'box', '쿠폰 카드', 'A4 한 장에 8장'], ['menu', 'list', '우리 반 쿠폰 메뉴판', '교실에 붙여 두는 한 장'],
+      ['rounds', 'plain', '동그란 쪽지', '진짜 캡슐에 넣어요. 한 장에 12개'], ['event', 'flag', '어린이날 모드 결과표', hasEv ? '누가 무엇을 뽑았는지' : '어린이날 모드를 마치면 나와요']];
+    const binSeg = per ? `<div class="fld"><span>어느 통</span>${seg('pbin', this.bin, [['class', '우리 반 캡슐'], ['personal', '개인 캡슐']])}</div>` : '';
+    const opt = { cards: `<div class="fld"><span>무엇을 뽑을까요?</span>${seg('src', this.src, [['box', '쿠폰함의 안 쓴 쿠폰'], ['all', '통에 든 쿠폰 모두']])}</div>`,
+      menu: binSeg, rounds: binSeg + `<div class="fld"><span>몇 장씩</span>${seg('each', this.each ? 1 : 0, [[0, '통에 넣은 수량만큼'], [1, '종류마다 한 장']])}</div>`, event: '' }[this.kind];
+    page.innerHTML = pageTop('print', '인쇄물', `<button class="pbtn dark" data-a="go">${icon('print')}인쇄</button>`) + `<div class="body"><div class="printwrap">
+      <aside class="popts card"><div class="kinds">${kinds.map(([k, ic, l, sub]) => `<button data-a="kind" data-v="${k}" aria-pressed="${this.kind === k}" ${k === 'event' && !hasEv ? 'disabled' : ''}>${icon(ic)}<span>${l}<small style="display:block;font-weight:400;opacity:.8">${sub}</small></span></button>`).join('')}</div>
+        ${opt}<p class="help" style="margin-top:1em">흑백으로 뽑아도 등급이 무늬와 글자로 구분돼요. 인쇄 창에서 용지는 A4, 여백은 [없음]으로 맞춰 주세요.</p></aside>
+      <div id="pv"><div class="sheets" id="sheets">${this.sheets()}</div></div></div>${makerHTML()}</div>`;
+    fitSheets(1);
+  },
+  sheets() {
+    const k = this.kind, none = msg => `<div class="card" style="max-width:30em">${msg}</div>`;
+    const bins = state.settings.personalOn ? ['class', 'personal'] : ['class'];
+    if (k === 'cards') {
+      const items = this.src === 'box' ? state.log.filter(e => !e.used).slice().reverse() : state.coupons.filter(c => bins.includes(c.bin) && c.name.trim());
+      if (!items.length) return none(this.src === 'box' ? '쿠폰함에 아직 안 쓴 쿠폰이 없어요. [통에 든 쿠폰 모두]를 골라 보세요.' : '통에 든 쿠폰이 없어요.');
+      return chunk(items, 8).map(g => `<div class="sheet"><div class="cards8">${g.map(c => `<div class="pcard"><div class="pb pp-${c.tier}"><span>${TIERS[c.tier].label} 쿠폰</span><span>${c.bin === 'class' ? '우리 반' : '개인'}</span></div>
+        <div class="pn">${esc(c.name)}</div><div class="pd">${esc(c.desc || '')}</div>
+        <div class="pf"><span>${c.bin === 'class' ? '우리 반 모두의 쿠폰' : '이름: ' + (c.who ? esc(c.who) : '____________')}</span><span>쓴 날: ____월 ____일</span></div></div>`).join('')}</div>${sheetCredit()}</div>`).join('');
+    }
+    const inBin = state.coupons.filter(c => c.bin === this.bin && c.qty > 0 && c.name.trim());
+    if (k === 'menu') {
+      if (!inBin.length) return none('통에 든 쿠폰이 없어요. [쿠폰 가게]에서 쿠폰을 넣어 주세요.');
+      return `<div class="sheet menu"><h1>${this.bin === 'class' ? '우리 반' : '개인'} 행운캡슐 쿠폰 메뉴판</h1><p class="lead">캡슐 안에는 이런 쿠폰이 들어 있어요. 꽝은 없어요!</p>
+        ${['rainbow', 'sparkle', 'normal'].map(t => { const l = inBin.filter(c => c.tier === t); return l.length ? `<h2><span>${TIERS[t].label} 쿠폰</span><i class="pp-${t}"></i></h2><ul>${l.map(c => `<li><b>${esc(c.name)}</b><span>${esc(c.desc || '')}</span></li>`).join('')}</ul>` : ''; }).join('')}${sheetCredit()}</div>`;
+    }
+    if (k === 'rounds') {
+      const items = []; inBin.forEach(c => { for (let i = 0; i < (this.each ? 1 : Math.min(c.qty, 30)); i++) items.push(c); });
+      if (!items.length) return none('통에 든 쿠폰이 없어요. [쿠폰 가게]에서 쿠폰을 넣어 주세요.');
+      return chunk(items, 12).map(g => `<div class="sheet"><div class="rounds">${g.map(c => `<div class="round"><i class="ring pp-${c.tier}"></i><span class="rt">${TIERS[c.tier].label}</span><b class="rn">${esc(c.name)}</b><span class="rd">${esc(c.desc || '')}</span></div>`).join('')}</div>${sheetCredit()}</div>`).join('');
+    }
+    const E = state.event;
+    return chunk(E.results, 30).map((g, p) => `<div class="sheet evtable"><h1>${esc(E.title)} 결과표</h1><p>${fmtDate()} · 선생님 보관용 · ${E.results.length}명</p>
+      <table><thead><tr><th style="width:9mm">순서</th><th style="width:32mm">이름</th><th>뽑은 쿠폰</th><th style="width:18mm">등급</th><th style="width:26mm">쓴 날</th></tr></thead>
+      <tbody>${g.map((r, i) => `<tr><td>${p * 30 + i + 1}</td><td>${esc(r.who)}</td><td>${esc(r.name)}</td><td>${TIERS[r.tier].label}</td><td></td></tr>`).join('')}</tbody></table>${sheetCredit()}</div>`).join('');
+  },
+  on(a, b) {
+    if (a === 'go') return window.print();
+    if (a === 'kind') this.kind = b.dataset.v; else if (a === 'src') this.src = b.dataset.v;
+    else if (a === 'pbin') this.bin = b.dataset.v; else if (a === 'each') this.each = !!+b.dataset.v;
+    Snd.soft(); rerender();
+  },
+};
+
+/* ════════════════════════════════════════════════════════════════
+   17. 선생님께: 한 장 안내 (인쇄할 수 있어요)
+   ════════════════════════════════════════════════════════════════ */
+PAGES.guide = {
+  render() {
+    page.innerHTML = pageTop('letter', '선생님께', `<button class="pbtn dark" data-a="go">${icon('print')}이 안내 인쇄하기</button>`) + `<div class="body"><div id="pv"><div class="sheets" id="sheets">
+    <div class="sheet gsheet">
+      <h1>${capSVG('coral')}우리 반 행운캡슐 · 선생님께</h1>
+      <p class="lead">우리 반이 함께 무언가를 해냈을 때, 캡슐 기계를 돌려 <b>돈이 들지 않는 쿠폰</b>을 뽑는 프로그램이에요. 꽝은 없어요.</p>
+      <h2>${icon('play')}1분 사용법</h2>
+      <ol class="steps">
+        <li>파일을 크롬이나 엣지로 열어요. 기본 쿠폰이 이미 들어 있어서 바로 뽑을 수 있어요.</li>
+        <li>[손잡이 돌리기]를 누르거나, 손잡이를 끌어서 돌리거나, 스페이스 키를 눌러요.</li>
+        <li>나온 캡슐을 눌러 열고 [쿠폰함에 넣을게요]나 [지금 쓸게요]를 골라요.</li>
+      </ol>
+      <p style="margin-top:2mm">쿠폰은 <b>[쿠폰 가게]</b>에서 고치고, 뽑은 쿠폰은 <b>[쿠폰함]</b>에서 눌러 [썼어요] 도장을 찍어요. 기록은 이 컴퓨터의 브라우저에만 저장되고 어디로도 보내지 않아요. 컴퓨터를 바꿀 때는 [설정]의 백업 파일로 옮겨요.</p>
+      <div class="two" style="margin-top:3mm">
+        <div class="bx"><h2 style="margin-top:0">${icon('check')}이렇게 쓰면 좋아요</h2><ul>
+          <li><b>미리 걸지 말고, 해낸 뒤에 축하로.</b> "이거 하면 캡슐 줄게"가 아니라 "해냈으니 축하하자"예요.</li>
+          <li><b>가끔, 예고 없이.</b> 언제 올지 모르는 축하가 더 반가워요.</li>
+          <li><b>뽑은 쿠폰은 꼭 지키기.</b> 지키기 어려운 쿠폰은 미리 빼 두세요.</li>
+          <li><b>우리 반 사정에 맞게 고치기.</b> 학년, 시간표, 학교 약속에 맞춰요.</li></ul></div>
+        <div class="bx no"><h2 style="margin-top:0">${icon('close')}이렇게는 쓰지 마세요</h2><ul>
+          <li>"안 하면 캡슐 없어"처럼 <b>빼앗는 말</b>로 쓰기</li>
+          <li><b>매일 뽑기.</b> 보상이 목적이 되기 쉬워요.</li>
+          <li>개인 캡슐로 <b>비교가 생기게</b> 하기</li></ul>
+          <p style="margin-top:1.500mm">누가 몇 번 뽑았는지 견주는 화면은 일부러 만들지 않았어요.</p></div>
+      </div>
+      <div class="two">
+        <div><h2>${icon('heart')}개인 캡슐을 켤 때</h2>
+          <p>개인 캡슐은 [설정]에서 켰을 때만 나와요. <b>한 학기 동안 모두가 한 번은 뽑도록</b> 살펴 주세요. [쿠폰함]의 [이름별로 보기]에서 아직 뽑지 않은 친구를 볼 수 있어요. 이 화면은 선생님만 보세요.</p></div>
+        <div><h2>${icon('flag')}어린이날 모드</h2>
+          <p>모두가 한 번씩 뽑는 날에 써요. 기본은 [모두 같은 등급으로]라서 누구도 손해 본 기분이 들지 않아요. 중간에 멈춰도 이어서 할 수 있고, 제목을 바꾸면 생일이나 방학식에도 써요.</p></div>
+      </div>
+      <div class="why"><h2 style="margin-top:0">${icon('bulb')}이 프로그램에 담긴 원리</h2><dl>
+        <dt>뽑는 과정도 보상</dt><dd>무엇이 나올지 모르는 채로 기다리는 시간이 기대를 키워요. 그래서 캡슐이 섞이고, 굴러 나오고, 열리는 순간을 공들여 만들었어요.</dd>
+        <dt>물건보다 경험과 선택권</dt><dd>사탕은 금방 잊히지만 "선생님 의자에 앉은 날"은 오래 남아요. 기본 쿠폰은 모두 돈이 들지 않아요.</dd>
+        <dt>함께 받는 보상</dt><dd>개인 보상은 "나는 못 받았어"를 만들기 쉬워요. 반 전체 보상은 서로 돕게 해요. 그래서 기본이 우리 반 캡슐이에요.</dd>
+        <dt>실망하는 사람이 없게</dt><dd>꽝은 없어요. 쿠폰이 다 떨어져도 칭찬 한마디 캡슐이 나와요.</dd>
+        <dt>보상이 목적이 되지 않게</dt><dd>뽑기는 가끔 있는 축하예요. 등급은 확률이 아니라 특별함의 표시이고, 나올 가능성은 넣은 수량이 정해요.</dd></dl></div>
+      ${sheetCredit()}</div></div></div>${makerHTML()}</div>`;
+    fitSheets(1.45);
+  },
+  on(a) { if (a === 'go') window.print(); },
+};
+
+/* ════════════════════════════════════════════════════════════════
+   18. 메뉴·키보드·시작
+   ════════════════════════════════════════════════════════════════ */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
-  if (ui.phase === 'reveal') { closeSpot().then(() => go(b.dataset.go)); return; }
-  if (ui.phase === 'idle') go(b.dataset.go);
+  const where = b.dataset.go;
+  if (ui.phase === 'reveal') { closeSpot().then(() => openPage(where)); return; }
+  if (ui.phase === 'idle') { Snd.unlock(); Snd.soft(); openPage(where); }
+});
+$('#menu').addEventListener('click', e => {
+  if (!e.target.closest('#soundBtn')) return;
+  state.settings.sound = !state.settings.sound; save(); drawSound(); if (state.settings.sound) Snd.soft();
 });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setBin(b.dataset.bin); });
 
-/* 키보드: 스페이스·엔터로 손잡이를 돌리고 캡슐을 열어요 */
+/* 키보드: 스페이스·엔터로 손잡이를 돌리고 캡슐을 열어요. Esc는 이전으로. */
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!panelBack.hidden) closePanel(); return; }
-  if (!panelBack.hidden || e.repeat) return;
+  if (e.key === 'Escape') { if (!panelBack.hidden) closePanel(); else if (!page.hidden) closePage(); return; }
+  if (!panelBack.hidden || !page.hidden || e.repeat) return;
   const isGo = e.code === 'Space' || e.key === 'Enter';
   if (!isGo) return;
   const t = document.activeElement, onOther = t && t !== document.body && t !== goBtn && t !== bigcap && t.matches('button,input,textarea,select');
@@ -1285,7 +2212,9 @@ addEventListener('keydown', e => {
 buildHome();
 fit();
 refreshHome();
-addEventListener('resize', fit);
+if (state.event && !state.event.done && evLeft() > 0) toast(`「${state.event.title}」을 하던 중이에요. [어린이날 모드]에서 이어서 할 수 있어요.`);
+addEventListener('resize', () => { fit(); if (pageName === 'print') fitSheets(1); else if (pageName === 'guide') fitSheets(1.45); });
+addEventListener('pagehide', save);
 </script>
 </body>
 </html>
