@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보결봉투</title>
+<style>
+/* ════════════════════════════════════════════════════════════
+   보결봉투 — 파일 하나로 돌아가는 프로그램
+   (외부 글꼴·그림·통신을 쓰지 않습니다)
+   1. 화면 공통   2. 인쇄물(.sheet)   3. 인쇄할 때
+   ════════════════════════════════════════════════════════════ */
+
+/* ── 1. 화면 공통 ───────────────────────────────────────── */
+:root{
+  --paper:#f4efe4; --paper-deep:#e9e1d0; --card:#fffdf8;
+  --ink:#2b2622; --ink-soft:#6b6259; --line:#d8cdb8;
+  --stamp:#b5452f; --kraft:#d7b98c; --kraft-deep:#b99763;
+  --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--font); font-size:18px; line-height:1.6; color:var(--ink);
+  background:var(--paper);
+  -webkit-text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{
+  display:inline-flex;align-items:center;gap:.45em;
+  padding:.55em 1.1em;border-radius:10px;border:1.5px solid var(--ink);
+  background:var(--card);font-weight:700;
+  transition:transform .3s, box-shadow .3s, background .3s;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 3px 0 rgba(43,38,34,.18)}
+.btn:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.quiet{border-color:var(--line);font-weight:600}
+.btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+.topbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;
+  padding:14px 28px;border-bottom:1.5px solid var(--line);background:var(--card);
+  position:sticky;top:0;z-index:5;
+}
+.topbar h1{font-size:22px;margin:0;display:flex;align-items:center;gap:10px}
+.topbar .grow{flex:1}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:.5em 1em;font-weight:700}
+.seg button + button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+.stage-note{
+  max-width:1100px;margin:22px auto 0;padding:14px 20px;
+  border:1.5px dashed var(--kraft-deep);border-radius:12px;background:var(--card);
+}
+.stage-note b{color:var(--stamp)}
+
+/* 미리보기: 실제 A4 크기로 그린 뒤 화면에 맞게 줄여서 보여 줍니다 */
+.preview{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;padding:28px 20px 60px}
+.sheet-frame{
+  width:calc(210mm * var(--z,1));height:calc(297mm * var(--z,1));
+  position:relative;flex:none;
+  box-shadow:0 1px 0 #fff inset, 0 10px 30px rgba(60,45,20,.18), 0 2px 6px rgba(60,45,20,.12);
+}
+.sheet-frame > .sheet{transform:scale(var(--z,1));transform-origin:0 0;position:absolute;left:0;top:0}
+.sheet-frame > .sheet[data-over="1"]{padding-top:9mm;padding-bottom:7mm;box-shadow:0 10px 30px rgba(60,45,20,.18)}
+.sheet-frame[data-over="1"]::after{
+  content:"내용이 많아 한 쪽을 넘어요. 글을 조금 줄여 주세요.";
+  position:absolute;left:0;right:0;bottom:-34px;text-align:center;
+  font-size:15px;font-weight:700;color:var(--stamp);
+}
+
+/* 인쇄용 묶음: 화면에서는 보이지 않는 곳에 실제 크기로 놓아 둡니다 */
+#print-root{position:absolute;left:-400vw;top:0;width:210mm;visibility:hidden}
+
+/* ── 2. 인쇄물(.sheet) — 단위는 mm, pt ─────────────────────
+   흑백 인쇄 기준. 색 대신 굵기·테두리·옅은 회색만 씁니다.
+   --fs: 본문 글자 크기(11pt 아래로 내려가지 않음)
+   --sp: 여백 배율(내용이 많으면 fitSheets가 단계적으로 줄임)   */
+.sheet{
+  --fs:12pt; --sp:1; --big:14pt; --seat-row:7.6mm;
+  width:210mm;height:297mm;padding:10mm 12mm 7mm;
+  background:#fff;color:#000;
+  font-family:var(--font);font-size:var(--fs);line-height:1.35;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  overflow:hidden;
+}
+.sheet[data-fit="1"]{--sp:.8}
+.sheet[data-fit="2"]{--sp:.6}
+.sheet[data-fit="3"]{--fs:11.5pt;--sp:.6}
+.sheet[data-fit="4"]{--fs:11pt;--sp:.5}
+.sheet[data-fit="5"]{--fs:11pt;--sp:.34;line-height:1.27;padding:9mm 12mm 6mm}
+.sheet[data-fit="6"]{--fs:11pt;--sp:.18;line-height:1.22;padding:8mm 11mm 5.5mm}
+.sheet[data-fit="5"],.sheet[data-fit="6"]{--seat-row:6.5mm}
+.sheet[data-fit="6"]{--seat-row:6.1mm}
+.sheet[data-fit="6"] .g-head h1{font-size:19pt}
+.sheet[data-fit="6"] .g-sub{display:none}
+.sheet[data-fit="6"] .g-stamp{width:17mm;height:17mm}
+.sheet[data-fit="5"] .todo,.sheet[data-fit="6"] .todo{min-height:33mm}
+.sheet[data-fit="5"] .todo-grid > div,.sheet[data-fit="6"] .todo-grid > div{min-height:8.4mm}
+.sheet-in{height:100%;display:flex;flex-direction:column;gap:calc(3.2mm * var(--sp));overflow:hidden}
+.sheet-in > *{flex:none}
+.sheet-in > .grow{flex:1 1 auto}
+.sheet b,.sheet strong,.sheet th{font-weight:700}
+.sheet p{margin:0}
+.sheet table{border-collapse:collapse;width:100%;table-layout:fixed}
+.sheet .blank{display:inline-block;min-width:22mm;border-bottom:.9pt solid #000;height:1.15em;vertical-align:baseline}
+.sheet .blank.s{min-width:9mm}
+.sheet .blank.l{min-width:48mm}
+.sheet .small{font-size:11pt}
+
+/* 머리 */
+.g-head{display:flex;align-items:flex-end;gap:6mm;padding-bottom:calc(2.4mm * var(--sp));border-bottom:2.2pt solid #000;position:relative}
+.g-head::after{content:"";position:absolute;left:0;right:0;bottom:-1.6mm;border-bottom:.7pt solid #000}
+.g-head-main{flex:1;min-width:0}
+.g-kicker{font-size:11pt;font-weight:700;letter-spacing:.04em}
+.g-head h1{font-size:22pt;line-height:1.22;margin:.4mm 0 1.4mm;letter-spacing:-.02em;font-weight:800}
+.g-where{font-size:var(--big);font-weight:700;display:flex;flex-wrap:wrap;gap:.6mm 6mm;line-height:1.3}
+.g-where span{white-space:nowrap}
+.g-where i{font-style:normal;font-size:11pt;font-weight:700;border:.8pt solid #000;border-radius:1.2mm;padding:0 1.4mm;margin-right:1.6mm;vertical-align:.12em}
+.g-stamp{flex:none;width:25mm;height:25mm;margin-bottom:-.6mm}
+.g-stamp.s{width:21mm;height:21mm}
+.g-stamp svg{width:100%;height:100%;display:block}
+.g-sub{font-size:var(--fs)}
+
+/* 구역 제목: 검은 딱지 */
+.sec{display:flex;align-items:center;gap:2.4mm;margin:0 0 calc(1.6mm * var(--sp));font-size:var(--fs);line-height:1.3}
+.sec > span:first-child{background:#000;color:#fff;font-weight:800;font-size:12pt;padding:.5mm 3mm .7mm;border-radius:1.4mm;white-space:nowrap}
+.sec small{font-size:11pt;font-weight:400}
+
+/* 시간표 */
+.tt{border:1.6pt solid #000}
+.tt th,.tt td{border:.8pt solid #000;text-align:center;vertical-align:middle;padding:0 1mm}
+.tt col.c-time{width:27mm}
+.tt thead th{height:calc(10mm + 4mm * var(--sp));background:#fff;border-bottom:1.6pt solid #000}
+.tt .corner{font-size:11pt;font-weight:400;line-height:1.25}
+.tt .day{
+  display:inline-grid;place-items:center;width:11.5mm;height:11.5mm;border-radius:50%;
+  border:.9pt dashed #8a8a8a;font-size:18pt;font-weight:800;line-height:1;
+}
+.tt tbody th{background:#f1f1f1;line-height:1.2}
+.tt tbody th b{display:block;font-size:var(--big);font-weight:800}
+.tt tbody th span{display:block;font-size:11pt;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+.tt tr.period > *{height:calc(9.2mm + 3.4mm * var(--sp))}
+.tt td .subj{display:block;font-size:var(--big);font-weight:800;line-height:1.2}
+.tt td .place{display:block;font-size:11pt;line-height:1.15;margin-top:.2mm;word-break:keep-all}
+.tt td.spec{background:#e6e6e6}
+.tt td.spec .subj::after{
+  content:"전담";display:inline-block;white-space:nowrap;line-height:1.25;font-size:8pt;font-weight:700;vertical-align:.25em;margin-left:1.2mm;
+  border:.7pt solid #000;border-radius:1mm;padding:0 .9mm;background:#fff;
+}
+.tt td.none{background:
+  repeating-linear-gradient(135deg,transparent 0 1.6mm,#cfcfcf 1.6mm 1.85mm)}
+.tt tr.band > *{height:calc(5.2mm + 2.6mm * var(--sp));font-size:var(--fs)}
+.tt tr.band th{font-size:var(--fs);font-weight:800}
+.tt tr.band td{text-align:left;padding-left:3mm;background:#fff}
+.tt tr.band td b{font-size:12.5pt}
+.tt tr.band.out td{text-align:center;padding-left:1mm;font-weight:800;font-size:var(--big)}
+.tt tr.band.out td.wide{text-align:left;padding-left:3mm}
+.tt tr.band.thin > *{height:calc(4.6mm + 1.4mm * var(--sp));font-size:11pt}
+
+.spec-note{display:grid;grid-template-columns:auto 1fr;gap:0 3mm;font-size:11pt;line-height:1.35;margin-top:calc(-1.2mm * var(--sp))}
+.spec-note > b{white-space:nowrap}
+.spec-note ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:0 6mm}
+.spec-note li b{margin-right:1.2mm}
+
+/* 두 칸 묶음 */
+.cols{display:grid;grid-template-columns:1.18fr 1fr;gap:5mm;align-items:start}
+.cols.even{grid-template-columns:1fr 1fr}
+
+/* 이름표 | 내용 목록 */
+.kv{border-top:1.2pt solid #000}
+.kv th,.kv td{border-bottom:.6pt solid #000;padding:calc(.5mm + 1.1mm * var(--sp)) 1.2mm;text-align:left;vertical-align:top;line-height:1.32}
+.kv th{width:27mm;font-weight:800;white-space:nowrap}
+.kv.w th{width:33mm}
+.kv td{word-break:keep-all;overflow-wrap:anywhere}
+.kv tr.gap > *{border-top:1.2pt solid #000}
+.kv td.groups span{display:inline-block;margin-right:4.5mm}
+.kv .fixed{display:block;font-size:11pt;margin-top:.3mm}
+
+/* 내선 번호 */
+.tel td.num{width:24mm;text-align:right;font-size:15pt;font-weight:800;white-space:nowrap;vertical-align:middle;line-height:1.15}
+.tel td.num .blank{min-width:17mm}
+.tel th{width:auto;white-space:normal;vertical-align:middle}
+.tel th small{display:block;font-size:11pt;font-weight:400}
+.tel-note{font-size:11pt;margin-top:calc(1.6mm * var(--sp));line-height:1.35;word-break:keep-all}
+
+/* 오늘 할 일 */
+.todo{display:flex;flex-direction:column;min-height:38mm}
+.todo-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,1fr);
+  border:1.2pt solid #000;border-radius:1.6mm;overflow:hidden}
+.todo-grid > div{display:flex;align-items:flex-start;gap:2mm;padding:1.2mm 2.4mm;border-bottom:.6pt dashed #777;min-height:9.5mm}
+.todo-grid > div:nth-child(3n){border-bottom:0}
+.todo-grid > div:nth-child(-n+3){border-right:.6pt solid #000}
+.todo-grid b{font-size:11pt;white-space:nowrap}
+.todo-text{white-space:pre-wrap;border:1.2pt solid #000;border-radius:1.6mm;padding:1.6mm 2.6mm;margin-bottom:1.6mm;word-break:keep-all}
+
+/* 2쪽 */
+.oneline{border:1.6pt solid #000;border-radius:2mm;padding:calc(1mm + 1.4mm * var(--sp)) 4mm;display:flex;gap:4mm;align-items:baseline}
+.oneline > b:first-child{white-space:nowrap;font-size:12pt}
+.oneline > span{font-size:var(--big);font-weight:800;line-height:1.3;word-break:keep-all}
+.plain{margin:0;padding:0;list-style:none;border-top:1.2pt solid #000}
+.plain li{border-bottom:.6pt solid #000;padding:calc(.5mm + 1.1mm * var(--sp)) 1.2mm;line-height:1.32;word-break:keep-all;overflow-wrap:anywhere}
+.plain li b{font-weight:800}
+.plain li.hand{height:calc(6mm + 3mm * var(--sp))}
+
+/* 자리 배치도 */
+.seat{display:flex;flex-direction:column}  /* 최소 높이는 줄 수에 맞춰 seatMinMm()이 정합니다 */
+.seatmap{flex:1;display:flex;flex-direction:column;gap:1.6mm;border:1.2pt solid #000;border-radius:2mm;padding:2.4mm 2.4mm;min-height:0}
+.seatmap[data-board="top"]{flex-direction:column-reverse}
+.sm-mid{flex:1;display:flex;gap:1.6mm;min-height:0}
+.sm-side{width:8mm;display:flex;flex-direction:column;justify-content:space-between;flex:none}
+.seatmap[data-board="top"] .sm-side{flex-direction:column-reverse}
+.sm-door{writing-mode:vertical-rl;border:.9pt solid #000;border-radius:1mm;font-size:11pt;font-weight:700;padding:2mm .5mm;text-align:center;line-height:1.1;background:#fff;align-self:center;letter-spacing:.1em}
+.sm-grid{flex:1;display:grid;min-height:0;align-content:center}
+.sm-seat{border:.9pt solid #000;border-radius:1.2mm;display:grid;place-items:center;text-align:center;
+  font-size:11.5pt;font-weight:700;line-height:1.1;padding:0 .6mm;overflow:hidden;word-break:keep-all}
+.sm-seat.empty{border-style:dashed;border-color:#8a8a8a}
+.seatmap.hand .sm-seat.empty{border-style:solid;border-color:#000;border-width:.7pt}
+.sm-front{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:1.4mm 3mm;align-items:center}
+.sm-board{grid-column:2;background:#000;color:#fff;text-align:center;font-weight:800;font-size:11pt;letter-spacing:1.2em;padding:.9mm 0 .9mm 1.2em;border-radius:1mm}
+.sm-desk{border:1.2pt solid #000;border-radius:1mm;text-align:center;font-size:11pt;font-weight:700;padding:.7mm 2mm;justify-self:center;white-space:nowrap}
+.sm-desk.left{grid-column:1;grid-row:1}
+.sm-desk.right{grid-column:3;grid-row:1}
+.sm-desk.center{grid-column:2;grid-row:1}          /* 교탁은 칠판과 아이들 사이 */
+.sm-front.center .sm-board{grid-row:2}
+.seatmap[data-board="top"] .sm-desk.center{grid-row:2}
+.seatmap[data-board="top"] .sm-front.center .sm-board{grid-row:1}
+
+/* 꼬리 */
+.g-foot{display:flex;justify-content:space-between;gap:4mm;font-size:8.5pt;line-height:1.2;border-top:.6pt solid #000;padding-top:1.2mm;color:#000}
+.g-foot span:nth-child(2){font-weight:700}
+
+/* 한 쪽을 넘길 때(아주 긴 글): 잘라 내지 않고 다음 쪽으로 넘깁니다 */
+.sheet[data-over="1"]{height:auto;min-height:0;overflow:visible;page:flow;padding-top:0;padding-bottom:0}
+.sheet[data-over="1"] .sheet-in{height:auto;overflow:visible}
+.sheet[data-over="1"] .sheet-in > *{break-inside:avoid}
+
+/* ── 3. 인쇄할 때 ───────────────────────────────────────── */
+@page{size:A4 portrait;margin:0}
+@page flow{size:A4 portrait;margin:9mm 0 7mm}
+@media print{
+  html,body{background:#fff !important;margin:0;padding:0}
+  #app{display:none !important}
+  #print-root{position:static;left:auto;visibility:visible;width:auto}
+  #print-root .sheet{break-after:page;break-inside:avoid}
+  #print-root .sheet:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print-root" aria-hidden="true"></div>
+
+<script>
+'use strict';
+/* ════════════════════════════════════════════════════════════
+   0. 작은 도구들
+   ════════════════════════════════════════════════════════════ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has = v => String(v ?? '').trim() !== '';
+const DAYS = ['월', '화', '수', '목', '금'];
+
+/* "9:00" ↔ 분 */
+const toMin = s => { const m = /^(\d{1,2})\s*[:：]\s*(\d{2})$/.exec(String(s ?? '').trim()); return m ? +m[1] * 60 + +m[2] : null; };
+const fmtT = m => m == null ? '' : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const fmtDate = d => { d = new Date(d); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
+
+/* 비운 칸 → 손으로 쓰는 밑줄 */
+const blank = (size = '') => `<span class="blank ${size}"></span>`;
+const orBlank = (v, size) => has(v) ? esc(v) : blank(size);
+
+/* ════════════════════════════════════════════════════════════
+   1. 자료 모양(빈 봉투)과 예시(가상의 3학년 2반)
+   ════════════════════════════════════════════════════════════ */
+function emptyState() {
+  return {
+    v: 1,
+    cls: { grade: '', ban: '', teacher: '', count: '', room: '' },
+    time: { arrive: '', morning: '', starts: ['', '', '', '', '', ''], len: 40, lunchS: '', lunchE: '', dismiss: '' },
+    // 시간표: days[요일][교시] = { subj, spec(전담 여부) }  /  specs[과목] = { place, teacher, note }
+    tt: { days: DAYS.map(() => Array.from({ length: 6 }, () => ({ subj: '', spec: false }))), specs: {}, dismiss: ['', '', '', '', ''] },
+    lunch: { place: '', way: '', after: '', check: [] },
+    home: { spot: '', away: [] },                         // away: { name, where }
+    ways: { call: '', toilet: '', present: '', breakRule: '', praise: '', clean: '', oneLine: '' },
+    help: { students: [], watch: [],                      // students: { name, role } / watch: { name, need }
+      next: { who: '', ext: '' }, head: { who: '', ext: '' }, office: '', nurse: '' },
+    // 자리: 학생이 칠판을 보는 방향으로 저장(0번 줄이 칠판 앞). board는 인쇄물에서 칠판을 어디에 그릴지.
+    seat: { cols: 6, rows: 4, layout: 'pair', cells: Array(24).fill(''), board: 'bottom', desk: 'left', doorSide: 'right', doorFront: true, doorBack: true, blank: false },
+    mat: { books: '', supplies: '', tv: '', unknown: 'pack', custom: '', todo: '' },
+    meta: { updated: null },
+  };
+}
+
+function sampleState() {
+  const s = emptyState();
+  s.cls = { grade: '3', ban: '2', teacher: '김보람 선생님', count: '24', room: '본관 3층 왼쪽 끝 (계단 옆)' };
+  s.time = { arrive: '8:40', morning: '아침 독서', starts: ['9:00', '9:50', '10:50', '11:40', '13:10', '14:00'], len: 40, lunchS: '12:20', lunchE: '13:10', dismiss: '14:50' };
+  const T = [
+    ['국어', '수학', '사회', '체육*', '과학*', '창체(자율)'],
+    ['수학', '국어', '영어*', '음악*', '사회', '미술'],
+    ['국어', '수학', '과학*', '체육*', '도덕', ''],
+    ['국어', '영어*', '수학', '사회', '미술', '미술'],
+    ['수학', '국어', '체육', '과학*', '음악*', '창체(동아리)'],
+  ];
+  s.tt.days = T.map(day => day.map(x => ({ subj: x.replace('*', ''), spec: x.endsWith('*') })));
+  s.tt.specs = {
+    '영어': { place: '영어실 (2층)', teacher: '이수진 선생님', note: '복도에 한 줄로 서서 이동' },
+    '과학': { place: '과학실 (3층)', teacher: '정민호 선생님', note: '교과서·필통 들고 이동' },
+    '체육': { place: '강당', teacher: '한지우 선생님', note: '실내화 들고 한 줄로' },
+    '음악': { place: '음악실 (4층)', teacher: '오세라 선생님', note: '리코더 챙기기' },
+  };
+  s.tt.dismiss = ['', '', '14:00', '', ''];
+  s.lunch = { place: '급식실 (본관 1층)', way: '번호순 한 줄로 서서 가요', after: '교실로 돌아와 양치해요. 운동장 놀이 가능', check: ['김하람', '정다인'] };
+  s.home = { spot: '중앙 현관까지 함께 내려가요', away: [
+    { name: '나윤서', where: '돌봄교실' }, { name: '이든', where: '돌봄교실' },
+    { name: '서예준', where: '방과후(컴퓨터실)' }, { name: '손유나', where: '통학버스' } ] };
+  s.ways = {
+    call: '선생님 “하나 둘 셋” → 아이들 “짝짝짝” 하고 손 무릎',
+    toilet: '쉬는 시간에 다녀와요. 수업 중 급하면 손으로 신호하고 한 명씩 가요.',
+    present: '손을 들고, 이름이 불리면 일어나서 말해요.',
+    breakRule: '교실과 복도에서는 걸어 다녀요. 보드게임은 뒤쪽 사물함 위에 있어요.',
+    praise: '칭찬은 이름을 부르며 구체적으로, 주의는 가까이 가서 조용히 해 주세요.',
+    clean: '종례 전 5분, 자기 자리와 1인 1역 맡은 곳을 정리해요.',
+    oneLine: '다툼이 생기면 바로 판단하지 말고, 두 아이 이야기를 따로 들어 주세요.',
+  };
+  s.help = {
+    students: [
+      { name: '강다온', role: '학급 회장이에요. 무엇이든 물어보세요.' },
+      { name: '류지호', role: 'TV와 컴퓨터를 잘 켜요.' },
+      { name: '박하린', role: '급식 줄을 이끌어요.' } ],
+    watch: [
+      { name: '오태양', need: '자리를 자주 벗어나요. 옆에서 이름을 불러 주면 돌아와요.' },
+      { name: '문가을', need: '발표를 시키면 많이 긴장해요. 먼저 손을 들 때만 시켜 주세요.' } ],
+    next: { who: '3학년 1반', ext: '301' }, head: { who: '3학년 3반', ext: '303' }, office: '200', nurse: '119',
+  };
+  const names = ['강다온', '고은별', '김도윤', '김서아', '김하람', '나윤서', '류지호', '문가을', '박시우', '박하린', '서예준', '손유나',
+    '신재이', '안소율', '오태양', '유하준', '윤채원', '이든', '이로운', '임수아', '장한결', '정다인', '조은우', '최아린'];
+  s.seat = { cols: 6, rows: 4, layout: 'pair', cells: names, board: 'bottom', desk: 'left', doorSide: 'right', doorFront: true, doorBack: true, blank: false };
+  s.mat = {
+    books: '교사 책상 오른쪽 책꽂이에 과목순으로 있어요.',
+    supplies: '칠판 옆 흰색 서랍장 (1칸 학습지, 2칸 색종이, 3칸 여분 연필·지우개)',
+    tv: 'TV는 리모컨 빨간 버튼, 컴퓨터는 교사 책상 아래 본체 전원. 로그인이 필요하면 교무실에 문의해 주세요.',
+    unknown: 'pack', custom: '', todo: '',
+  };
+  s.meta.updated = Date.now();
+  return s;
+}
+
+/* ════════════════════════════════════════════════════════════
+   2. 하루 시각표 계산 (인쇄물과 보결 선생님 화면이 함께 씁니다)
+   ════════════════════════════════════════════════════════════ */
+/* 교시·점심·긴 쉬는 시간을 시간 순서로 늘어놓습니다 */
+function dayRows(st) {
+  const t = st.time, len = +t.len || 40;
+  const P = t.starts.map((s, i) => { const a = toMin(s); return { kind: 'period', n: i + 1, s: a, e: a == null ? null : a + len }; });
+  const ls = toMin(t.lunchS), le = toMin(t.lunchE);
+  // 점심은 '점심 시작보다 먼저 시작하는 마지막 교시' 뒤. 시각을 모르면 4교시 뒤.
+  let lunchAfter = 4;
+  if (ls != null) { const before = P.filter(p => p.s != null && p.s < ls); if (before.length || P.some(p => p.s != null)) lunchAfter = before.length ? before[before.length - 1].n : 0; }
+  const rows = [];
+  if (lunchAfter === 0) rows.push({ kind: 'lunch', s: ls, e: le });
+  P.forEach((p, i) => {
+    rows.push(p);
+    if (p.n === lunchAfter) rows.push({ kind: 'lunch', s: ls, e: le });
+    else { const nx = P[i + 1]; if (nx && p.e != null && nx.s != null && nx.s - p.e >= 20) rows.push({ kind: 'break', s: p.e, e: nx.s }); }
+  });
+  return rows;
+}
+const span = (s, e) => s == null ? '' : e == null ? fmtT(s) : `${fmtT(s)}~${fmtT(e)}`;
+
+/* ════════════════════════════════════════════════════════════
+   3. 인쇄물 만들기
+   ════════════════════════════════════════════════════════════ */
+const STAMP_SVG = `<svg viewBox="0 0 100 100" role="img" aria-label="보결봉투 도장">
+  <g fill="none" stroke="#000">
+    <circle cx="50" cy="50" r="46" stroke-width="3"/>
+    <circle cx="50" cy="50" r="39.5" stroke-width="1.2"/>
+    <g stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="32" y="27" width="36" height="24" rx="2"/>
+      <path d="M32.5 28.5 50 42 67.5 28.5"/>
+    </g>
+    <path d="M17 62h66" stroke-width="1.2"/>
+  </g>
+  <text x="50" y="77" text-anchor="middle" font-size="14.5" font-weight="800" letter-spacing="1.5" fill="#000" style="font-family:inherit">보결봉투</text>
+</svg>`;
+
+const classLabel = st => `${orBlank(st.cls.grade, 's')}학년 ${orBlank(st.cls.ban, 's')}반`;
+const classLabelText = st => (has(st.cls.grade) || has(st.cls.ban)) ? `${st.cls.grade || '○'}학년 ${st.cls.ban || '○'}반` : '';
+const footer = (st, page) => `<footer class="g-foot">
+  <span>작성한 날짜: ${st.meta.updated ? fmtDate(st.meta.updated) : '　　　년　　월　　일'}</span>
+  <span>학년이 끝나면 이 종이를 파쇄해 주세요.</span>
+  <span>보결봉투 · 안내문 ${page} / 2</span></footer>`;
+
+/* ── 3-1. 안내문 1쪽 「오늘 하루 한눈에」 ── */
+function sheetGuide1(st) {
+  const c = st.cls, t = st.time, tt = st.tt;
+
+  // 시간표 한 칸
+  const lastFilled = tt.days.map(day => day.reduce((a, x, i) => has(x.subj) ? i : a, -1));
+  const cell = (d, p) => {
+    const x = tt.days[d][p];
+    if (!has(x.subj)) return lastFilled[d] >= 0 && p > lastFilled[d] ? '<td class="none"></td>' : '<td></td>';
+    if (!x.spec) return `<td><span class="subj">${esc(x.subj)}</span></td>`;
+    const sp = tt.specs[x.subj] || {};
+    return `<td class="spec"><span class="subj">${esc(x.subj)}</span><span class="place">${has(sp.place) ? esc(sp.place) : '장소 ' + blank('s')}</span></td>`;
+  };
+
+  const arrive = has(t.arrive) ? `<b>${esc(t.arrive)}</b>까지 등교` : `${blank('s')}까지 등교`;
+  const first = toMin(t.starts[0]);
+  const morning = has(t.morning) ? ` · ${first != null ? fmtT(first) + '까지 ' : ''}<b>${esc(t.morning)}</b>` : ` · 아침 활동 ${blank()}`;
+
+  const body = dayRows(st).map(r => {
+    if (r.kind === 'period') return `<tr class="period"><th><b>${r.n}교시</b><span>${r.s != null ? span(r.s, r.e) : '&nbsp;:&nbsp;&nbsp;~&nbsp;&nbsp;:&nbsp;'}</span></th>${DAYS.map((_, d) => cell(d, r.n - 1)).join('')}</tr>`;
+    if (r.kind === 'break') return `<tr class="band thin"><th>쉬는 시간</th><td colspan="5">${span(r.s, r.e)} · 긴 쉬는 시간이에요</td></tr>`;
+    const lunchTime = r.s != null ? `<b>${span(r.s, r.e)}</b>` : `${blank('s')} ~ ${blank('s')}`;
+    return `<tr class="band"><th>점심</th><td colspan="5">${lunchTime} · ${has(st.lunch.place) ? esc(st.lunch.place) : '장소 ' + blank()}</td></tr>`;
+  }).join('');
+
+  // 하교: 요일마다 다르면 칸마다, 같으면 한 줄로
+  const outs = DAYS.map((_, d) => has(tt.dismiss[d]) ? tt.dismiss[d] : t.dismiss);
+  const same = outs.every(o => o === outs[0]);
+  const outRow = same
+    ? `<tr class="band out"><th>하교</th><td colspan="5" class="wide">${has(outs[0]) ? esc(outs[0]) : blank('s')}${has(st.home.spot) ? ` <span style="font-weight:400;font-size:var(--fs)">· ${esc(st.home.spot)}</span>` : ''}</td></tr>`
+    : `<tr class="band out"><th>하교</th>${outs.map(o => `<td>${has(o) ? esc(o) : ''}</td>`).join('')}</tr>`;
+
+  // 전담 수업 안내(선생님·이동 방법). 장소는 칸 안에 이미 있어요.
+  const usedSpec = [...new Set(tt.days.flat().filter(x => x.spec && has(x.subj)).map(x => x.subj))];
+  const specItems = usedSpec.map(s => ({ s, ...(tt.specs[s] || {}) })).filter(x => has(x.teacher) || has(x.note));
+  const specNote = specItems.length ? `<div class="spec-note"><b>전담 수업</b><ul>${specItems.map(x =>
+    `<li><b>${esc(x.s)}</b>${[x.teacher, x.note].filter(has).map(esc).join(' · ')}</li>`).join('')}</ul></div>` : '';
+
+  // 급식과 하교
+  const away = Object.entries(st.home.away.filter(a => has(a.name)).reduce((g, a) => ((g[a.where || '기타'] ||= []).push(a.name), g), {}));
+  const lunchRows = [
+    // 급식 시각과 장소는 위 시간표의 '점심' 줄에 있어요
+    has(st.lunch.way) ? `<tr><th>급식 갈 때</th><td>${esc(st.lunch.way)}</td></tr>` : '',
+    has(st.lunch.after) ? `<tr><th>먹고 난 뒤</th><td>${esc(st.lunch.after)}</td></tr>` : '',
+    st.lunch.check.some(has) ? `<tr><th>급식 확인</th><td><b>${st.lunch.check.filter(has).map(esc).join(', ')}</b><span class="fixed">자세한 내용은 영양 선생님께 확인해 주세요.</span></td></tr>` : '',
+    `<tr class="gap"><th>하교 지도</th><td>${orBlank(st.home.spot, 'l')}</td></tr>`,
+    away.length ? `<tr><th>따로 가는<br>학생</th><td class="groups">${away.map(([w, n]) => `<span><b>${esc(w)}</b> ${n.map(esc).join(', ')}</span>`).join('')}</td></tr>` : '',
+  ].join('');
+
+  // 도와주실 분
+  const h = st.help;
+  const telRow = (label, who, ext) => `<tr><th>${label}${has(who) ? `<small>${esc(who)}</small>` : ''}</th><td class="num">${has(ext) ? esc(ext) : blank()}</td></tr>`;
+  const helpers = h.students.filter(x => has(x.name)).map(x => esc(x.name)).join(', ');
+
+  const todoRows = [1, 2, 3, 4, 5, 6].map(n => `<div><b>${n}교시</b></div>`).join('');
+
+  return `<section class="sheet" data-sheet="guide1"><div class="sheet-in">
+    <header class="g-head">
+      <div class="g-head-main">
+        <p class="g-kicker">보결 선생님께 · 오늘 하루 한눈에</p>
+        <h1>${classLabel(st)}에 와 주셔서 고맙습니다</h1>
+        <p class="g-where">
+          <span><i>교실</i>${orBlank(c.room, 'l')}</span>
+          ${has(c.teacher) ? `<span><i>담임</i>${esc(c.teacher)}</span>` : ''}
+          ${has(c.count) ? `<span><i>학생</i>${esc(c.count)}명</span>` : ''}
+        </p>
+      </div>
+      <div class="g-stamp">${STAMP_SVG}</div>
+    </header>
+
+    <table class="tt">
+      <colgroup><col class="c-time"><col><col><col><col><col></colgroup>
+      <thead><tr><th class="corner">오늘 요일에<br><b>○</b> 해 주세요</th>${DAYS.map(d => `<th><span class="day">${d}</span></th>`).join('')}</tr></thead>
+      <tbody>
+        <tr class="band"><th>아침</th><td colspan="5">${arrive}${morning}</td></tr>
+        ${body}
+        ${outRow}
+      </tbody>
+    </table>
+    ${specNote}
+
+    <div class="cols">
+      <div>
+        <h2 class="sec"><span>급식과 하교</span></h2>
+        <table class="kv">${lunchRows}</table>
+      </div>
+      <div>
+        <h2 class="sec"><span>도와주실 분</span><small>내선 번호</small></h2>
+        <table class="kv tel">
+          ${telRow('옆 반 선생님', h.next.who, h.next.ext)}
+          ${telRow('학년 부장', h.head.who, h.head.ext)}
+          ${telRow('교무실', '', h.office)}
+          ${telRow('보건실', '', h.nurse)}
+        </table>
+        ${helpers ? `<p class="tel-note"><b>물어보면 잘 알려 주는 학생</b><br>${helpers} <span class="small">(뒷장에 역할)</span></p>` : ''}
+      </div>
+    </div>
+
+    <div class="todo grow">
+      <h2 class="sec"><span>오늘 할 일</span><small>전달받은 내용을 적어 주세요. 없으면 뒷장 ‘진도를 모를 때’를 봐 주세요.</small></h2>
+      ${has(st.mat.todo) ? `<div class="todo-text">${esc(st.mat.todo)}</div>` : ''}
+      <div class="todo-grid">${todoRows}</div>
+    </div>
+    ${footer(st, 1)}
+  </div></section>`;
+}
+
+/* ── 3-2. 자리 배치도 (인쇄물·화면 공용) ── */
+function seatMapHTML(st, { forceBlank = false } = {}) {
+  const s = st.seat, { cols, rows } = s;
+  const teacherView = s.board === 'bottom';         // 칠판이 아래 = 선생님이 서서 보는 방향
+  // 틀에 따라 책상 사이에 통로를 둡니다
+  const gapC = s.layout === 'single' ? 1 : (s.layout === 'pair' || s.layout === 'group') ? 2 : 0;
+  const gapR = s.layout === 'group' ? 2 : 0;
+  const track = (n, g, gap, size) => Array.from({ length: n }, (_, i) => (i > 0 && g && i % g === 0 ? `${gap} ` : '') + size).join(' ');
+  const hand = forceBlank || s.blank || !s.cells.some(has);   // 이름을 손으로 적는 배치도
+  const pos = (i, g) => i + 1 + (g ? Math.floor(i / g) : 0);
+  let cells = '';
+  for (let vr = 0; vr < rows; vr++) for (let vc = 0; vc < cols; vc++) {
+    // 화면에 그리는 위치(vr, vc) → 저장된 위치(r, c). 저장은 0번 줄이 칠판 앞.
+    const r = teacherView ? rows - 1 - vr : vr, c = teacherView ? cols - 1 - vc : vc;
+    // 칠판이 위일 때는 .seatmap이 column-reverse라 앞줄이 위로 가도록 한 번 더 뒤집습니다
+    const dr = teacherView ? vr : rows - 1 - vr;
+    const raw = s.cells[r * cols + c];
+    const name = raw === null ? null : hand ? '' : raw;
+    if (name === null) continue;                     // 책상이 없는 칸
+    cells += `<div class="sm-seat${has(name) ? '' : ' empty'}" style="grid-column:${pos(vc, gapC)};grid-row:${pos(dr, gapR)}">${esc(name)}</div>`;
+  }
+  // 문: 저장은 학생이 보는 방향 기준 → 선생님 방향이면 좌우가 바뀝니다
+  const side = teacherView ? (s.doorSide === 'left' ? 'right' : 'left') : s.doorSide;
+  const desk = s.desk === 'center' ? 'center' : teacherView ? (s.desk === 'left' ? 'right' : 'left') : s.desk;
+  const doors = `<span class="sm-door" ${s.doorBack ? '' : 'style="visibility:hidden"'}>뒷문</span><span class="sm-door" ${s.doorFront ? '' : 'style="visibility:hidden"'}>앞문</span>`;
+  const sideCol = which => `<div class="sm-side">${which === side && (s.doorFront || s.doorBack) ? doors : ''}</div>`;
+  return `<div class="seatmap${hand ? ' hand' : ''}" data-board="${teacherView ? 'bottom' : 'top'}">
+    <div class="sm-mid">${sideCol('left')}
+      <div class="sm-grid" style="grid-template-columns:${track(cols, gapC, '3.2mm', 'minmax(0,1fr)')};grid-template-rows:${track(rows, gapR, '2.6mm', 'minmax(var(--seat-row),15mm)')};gap:1.3mm">${cells}</div>
+    ${sideCol('right')}</div>
+    <div class="sm-front ${desk}"><div class="sm-board">칠판</div><div class="sm-desk ${desk}">교사 책상</div></div>
+  </div>`;
+}
+
+/* 자리 배치도가 찌그러지지 않는 최소 높이: 제목 + 테두리 + 칠판 줄 + 책상 줄 */
+function seatMinMm(st) {
+  const s = st.seat, groups = s.layout === 'group' ? Math.ceil(s.rows / 2) - 1 : 0;
+  const fixed = 8 + 7 + (s.desk === 'center' ? 15 : 7.5) + (s.rows - 1) * 1.3 + groups * 3.9;
+  return `calc(${fixed.toFixed(1)}mm + ${s.rows} * var(--seat-row))`;
+}
+
+/* ── 3-3. 안내문 2쪽 「우리 반은 이렇게 해요」 ── */
+function sheetGuide2(st) {
+  const w = st.ways, h = st.help, m = st.mat;
+  const row = (label, v, keep) => has(v) ? `<tr><th>${label}</th><td>${esc(v)}</td></tr>` : keep ? `<tr><th>${label}</th><td>${blank('l')}</td></tr>` : '';
+  const ways = [
+    row('집중 구호', w.call, true), row('화장실·물', w.toilet, true), row('발표', w.present),
+    row('쉬는 시간', w.breakRule), row('칭찬과 주의', w.praise), row('청소', w.clean),
+  ].join('');
+
+  const students = h.students.filter(x => has(x.name));
+  const studentList = students.length
+    ? students.map(x => `<li><b>${esc(x.name)}</b>${has(x.role) ? ' · ' + esc(x.role) : ''}</li>`).join('')
+    : '<li class="hand"></li><li class="hand"></li>';
+  const watch = h.watch.filter(x => has(x.name));
+
+  const unknown = m.unknown === 'custom' && has(m.custom) ? esc(m.custom) : '봉투 속 <b>‘보결 활동 팩’</b>에서 골라 주세요. 어느 과목 시간에나 쓸 수 있고, 연필만 있으면 돼요.';
+  const mats = [
+    row('교과서·지도서', m.books, true), row('학습지·색종이<br>여분 연필', m.supplies), row('TV·컴퓨터', m.tv),
+    `<tr><th>진도를 모를 때</th><td>${unknown}</td></tr>`,
+  ].join('');
+
+  const viewNote = st.seat.board === 'bottom' ? '칠판 앞에 서서 아이들을 바라본 모습이에요.' : '아이들 자리에서 칠판을 바라본 모습이에요.';
+  const cls = classLabelText(st);
+
+  return `<section class="sheet" data-sheet="guide2"><div class="sheet-in">
+    <header class="g-head">
+      <div class="g-head-main">
+        <p class="g-kicker">보결 선생님께${cls ? ' · ' + esc(cls) : ''}</p>
+        <h1>우리 반은 이렇게 해요</h1>
+        <p class="g-sub">평소 하던 대로 이어 가 주시면 아이들이 가장 편안해해요.</p>
+      </div>
+      <div class="g-stamp s">${STAMP_SVG}</div>
+    </header>
+
+    <div>
+      <h2 class="sec"><span>우리 반 방식</span></h2>
+      <table class="kv">${ways}</table>
+    </div>
+
+    ${has(w.oneLine) ? `<div class="oneline"><b>담임의 한마디</b><span>${esc(w.oneLine)}</span></div>` : ''}
+
+    <div class="cols even">
+      <div>
+        <h2 class="sec"><span>도와줄 학생</span></h2>
+        <ul class="plain">${studentList}</ul>
+      </div>
+      ${watch.length ? `<div>
+        <h2 class="sec"><span>살펴봐 주세요</span></h2>
+        <ul class="plain">${watch.map(x => `<li><b>${esc(x.name)}</b>${has(x.need) ? ' · ' + esc(x.need) : ''}</li>`).join('')}</ul>
+      </div>` : ''}
+    </div>
+
+    <div>
+      <h2 class="sec"><span>수업과 자료</span></h2>
+      <table class="kv w">${mats}</table>
+    </div>
+
+    <div class="seat grow" style="min-height:${seatMinMm(st)}">
+      <h2 class="sec"><span>자리 배치도</span><small>${viewNote}${st.seat.blank ? ' 이름은 손으로 적어요.' : ''}</small></h2>
+      ${seatMapHTML(st)}
+    </div>
+    ${footer(st, 2)}
+  </div></section>`;
+}
+
+const SHEETS = { guide1: sheetGuide1, guide2: sheetGuide2 };
+
+/* 쪽에 맞추기: 넘치면 여백 → 글자 순서로 조금씩 줄입니다(본문은 11pt 아래로 내려가지 않아요) */
+function fitSheets(root) {
+  $$('.sheet', root).forEach(sh => {
+    const inner = $('.sheet-in', sh);
+    sh.removeAttribute('data-over');
+    let lv = 0; sh.dataset.fit = lv;
+    const over = () => inner.scrollHeight > inner.clientHeight + 1;
+    while (over() && lv < 6) sh.dataset.fit = ++lv;
+    if (over()) sh.dataset.over = '1';
+    if (sh.parentElement.classList.contains('sheet-frame')) sh.parentElement.dataset.over = sh.dataset.over || '';
+  });
+}
+
+function renderSheets(st, kinds, root, { framed = false } = {}) {
+  root.innerHTML = kinds.map(k => framed ? `<div class="sheet-frame">${SHEETS[k](st)}</div>` : SHEETS[k](st)).join('');
+  fitSheets(root);
+}
+
+function printSheets(st, kinds) {
+  renderSheets(st, kinds, $('#print-root'));
+  window.print();
+}
+
+/* ════════════════════════════════════════════════════════════
+   4. 화면 — 1단계: 안내문 인쇄 모양 확인
+   ════════════════════════════════════════════════════════════ */
+let state = sampleState();
+let mode = 'sample';
+
+function renderApp() {
+  $('#app').innerHTML = `
+    <div class="topbar">
+      <h1>보결봉투 <span style="font-size:15px;font-weight:600;color:var(--ink-soft)">안내문 미리보기</span></h1>
+      <span class="grow"></span>
+      <div class="seg" role="group" aria-label="보기 고르기">
+        <button data-mode="sample" aria-pressed="${mode === 'sample'}">예시 (3학년 2반)</button>
+        <button data-mode="empty" aria-pressed="${mode === 'empty'}">아무것도 안 적었을 때</button>
+      </div>
+      <button class="btn primary" id="btn-print">인쇄하기</button>
+    </div>
+    <p class="stage-note"><b>1단계 확인용 화면이에요.</b> 아래 두 장이 봉투에 들어갈 안내문입니다.
+      [인쇄하기]를 누르고 인쇄 미리보기에서 A4 두 장인지, 흑백으로도 잘 읽히는지 봐 주세요.
+      ‘아무것도 안 적었을 때’를 누르면 비운 칸이 손으로 쓰는 밑줄로 바뀌는 모습을 볼 수 있어요.</p>
+    <div class="preview" id="preview"></div>`;
+  renderSheets(state, ['guide1', 'guide2'], $('#preview'), { framed: true });
+  sizePreview();
+}
+
+function sizePreview() {
+  const box = $('#preview'); if (!box) return;
+  const mm = 96 / 25.4, w = 210 * mm, avail = box.clientWidth - 40;
+  let z = (avail - 28) / (2 * w);
+  if (z < 0.55) z = avail / w;          // 좁으면 한 장씩 세로로
+  box.style.setProperty('--z', Math.max(0.3, Math.min(1, z)).toFixed(4));
+}
+
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-mode]');
+  if (m) { mode = m.dataset.mode; state = mode === 'sample' ? sampleState() : emptyState(); renderApp(); return; }
+  if (e.target.closest('#btn-print')) printSheets(state, ['guide1', 'guide2']);
+});
+window.addEventListener('resize', sizePreview);
+renderApp();
+</script>
+</body>
+</html>
