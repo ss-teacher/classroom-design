@@ -15,4 +15,7 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
+  // 디자인(CSS)을 화면마다 직접 넣습니다. 사이트를 새로 올린 직후, 브라우저가 기억해 둔 옛 화면이
+  // 이름이 바뀐 디자인 파일을 찾지 못해 글자만 나오는 일을 막습니다.
+  build: { inlineStylesheets: 'always' },
 });
