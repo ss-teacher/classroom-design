@@ -183,6 +183,7 @@ async function main() {
     icon: icon(r),
     intro: text(r, '한 줄 소개'),
     type: select(r, '유형'),
+    kind: select(r, '자료 구분'),
     area: select(r, '영역'),
     seasons: multi(r, '시기'),
     grades: multi(r, '대상 학년'),

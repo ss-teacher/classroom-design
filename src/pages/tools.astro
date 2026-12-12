@@ -1,0 +1,138 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ResourceCard from '../components/ResourceCard.astro';
+import FilterRow from '../components/FilterRow.astro';
+import { AREAS } from '../../site.config.mjs';
+import { tools, href } from '../lib/data.js';
+// 노션 '자료'에서 '자료 구분'을 '학급경영 도구'로 고른 줄이 여기에 나옵니다.
+const areas = AREAS.filter((a) => tools.some((t) => t.area === a));
+const hasWindows = tools.some((t) => t.type === '설치 프로그램');
+---
+
+<Layout
+  title="교실 도구함"
+  description="관찰 기록, 학급 회의처럼 교실에서 그때그때 꺼내 쓰는 학급경영 도구를 로그인 없이 무료로 쓸 수 있습니다."
+>
+  <div class="wrap" data-filter-root>
+    <header class="page-head tools-head">
+      <span class="tile tile--lg emoji" aria-hidden="true">🧰</span>
+      <div>
+        <h1 class="page-title">교실 도구함</h1>
+        <p class="page-lead">
+          관찰 기록, 학급 회의처럼 교실에서 그때그때 꺼내 쓰는 학급경영 도구입니다. 교실에서 필요해서 직접 만들었고, 로그인 없이
+          무료로 쓸 수 있습니다.
+        </p>
+      </div>
+    </header>
+
+    <ul class="tools-legend" aria-label="도구 형식">
+      <li>
+        <span class="emoji" aria-hidden="true">🌐</span>
+        <span><strong>웹</strong> 설치 없이 인터넷 창에서 바로 열립니다. 교실 TV·전자칠판·태블릿에서도 됩니다.</span>
+      </li>
+      <li>
+        <span class="emoji" aria-hidden="true">💻</span>
+        <span><strong>윈도우 프로그램</strong> 내려받아 컴퓨터에서 실행합니다. 인터넷이 없어도 됩니다.</span>
+      </li>
+    </ul>
+
+    {
+      areas.length > 1 && (
+        <div class="filters">
+          <FilterRow label="영역" group="area" options={areas} />
+        </div>
+      )
+    }
+
+    {
+      hasWindows && (
+        <div class="tools-help">
+          <span class="emoji" aria-hidden="true">🛡️</span>
+          <p>
+            윈도우 프로그램을 처음 실행할 때 <strong>'Windows의 PC 보호'</strong> 창이 뜰 수 있습니다. 개인이 만든 프로그램에 흔히
+            나오는 안내입니다. <strong>추가 정보 → 실행</strong>을 누르면 열립니다. 학교 컴퓨터는 설치가 막혀 있을 수 있으니 정보
+            담당 선생님께 확인해 주세요.
+          </p>
+        </div>
+      )
+    }
+
+    {tools.length > 0 && <p class="filter-count" aria-live="polite">도구 <span data-filter-count>{tools.length}개</span></p>}
+    <div class="grid">
+      {tools.map((r) => <ResourceCard resource={r} filter tool />)}
+    </div>
+    <p class="empty" data-filter-empty hidden={tools.length > 0}>
+      {tools.length > 0 ? '조건에 맞는 도구가 없습니다. 조건을 바꿔 보세요.' : '도구를 준비하고 있습니다. 곧 채워집니다.'}
+    </p>
+
+    <p class="tools-more">
+      <span class="emoji" aria-hidden="true">📚</span> 교실행동디자인 개념에서 나온 수업·활동 자료와 프로그램은
+      <a href={href('/library/')}>자료실</a>에 있습니다.
+    </p>
+  </div>
+</Layout>
+
+<script>
+  import '../scripts/filter.js';
+</script>
+
+<style>
+  .tools-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .tools-legend {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .tools-legend li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--soft-bg);
+    border: 1px solid var(--line);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .tools-legend .emoji {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+  .tools-legend strong {
+    margin-right: 6px;
+  }
+  .tools-help {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin: 16px 0;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--chalk-tint);
+    line-height: 1.65;
+  }
+  .tools-help .emoji {
+    font-size: 1.375rem;
+    line-height: 1.4;
+  }
+  .tools-more {
+    margin-top: 48px;
+    color: var(--ink-soft);
+  }
+  .tools-more a {
+    color: var(--green);
+    font-weight: 700;
+  }
+  @media (max-width: 560px) {
+    .tools-head {
+      align-items: flex-start;
+    }
+  }
+</style>

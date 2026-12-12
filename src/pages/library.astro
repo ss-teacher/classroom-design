@@ -3,14 +3,26 @@ import Layout from '../layouts/Layout.astro';
 import ResourceCard from '../components/ResourceCard.astro';
 import FilterRow from '../components/FilterRow.astro';
 import { SEASONS, RESOURCE_TYPES, AREAS } from '../../site.config.mjs';
-import { resources } from '../lib/data.js';
+import { materials, tools, href } from '../lib/data.js';
+// '자료 구분'이 학급경영 도구인 줄은 '교실 도구함'(tools.astro)에 나옵니다.
 ---
 
-<Layout title="자료실" description="교실에서 바로 쓸 수 있는 활동지, 체크리스트, 수업자료, 프로그램을 로그인 없이 받을 수 있습니다.">
+<Layout title="자료실" description="교실행동디자인 개념에서 나온 활동지, 체크리스트, 수업자료, 프로그램을 로그인 없이 받을 수 있습니다.">
   <div class="wrap" data-filter-root>
     <header class="page-head">
       <h1 class="page-title">자료실</h1>
-      <p class="page-lead">로그인 없이 누구나 바로 내려받거나 실행할 수 있습니다. 우리 반에 맞게 고쳐 쓰세요.</p>
+      <p class="page-lead">
+        교실행동디자인 개념에서 나온 수업·활동 자료입니다. 로그인 없이 누구나 바로 내려받거나 실행할 수 있습니다. 우리 반에 맞게
+        고쳐 쓰세요.
+      </p>
+      {
+        tools.length > 0 && (
+          <p class="page-lead">
+            <span class="emoji" aria-hidden="true">🧰</span> 관찰 기록·학급 회의처럼 그때그때 쓰는 도구는{' '}
+            <a href={href('/tools/')}>교실 도구함</a>에 있습니다.
+          </p>
+        )
+      }
     </header>
 
     <div class="filters">
@@ -19,12 +31,12 @@ import { resources } from '../lib/data.js';
       <FilterRow label="영역" group="area" options={AREAS} />
     </div>
 
-    <p class="filter-count" aria-live="polite">자료 <span data-filter-count>{resources.length}개</span></p>
+    <p class="filter-count" aria-live="polite">자료 <span data-filter-count>{materials.length}개</span></p>
     <div class="grid">
-      {resources.map((r) => <ResourceCard resource={r} filter />)}
+      {materials.map((r) => <ResourceCard resource={r} filter />)}
     </div>
-    <p class="empty" data-filter-empty hidden={resources.length > 0}>
-      {resources.length > 0 ? '조건에 맞는 자료가 없습니다. 조건을 바꿔 보세요.' : '자료를 준비하고 있습니다. 곧 채워집니다.'}
+    <p class="empty" data-filter-empty hidden={materials.length > 0}>
+      {materials.length > 0 ? '조건에 맞는 자료가 없습니다. 조건을 바꿔 보세요.' : '자료를 준비하고 있습니다. 곧 채워집니다.'}
     </p>
   </div>
 </Layout>

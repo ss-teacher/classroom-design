@@ -10,6 +10,7 @@ import {
   AREAS,
   HOME_SCENE_COUNT,
   EMOJI,
+  TOOL_KIND,
 } from '../../site.config.mjs';
 
 // 안전장치: 미리보기 자료(꺼진 줄 포함)로는 실제 사이트를 만들 수 없습니다.
@@ -21,6 +22,10 @@ export const preview = raw.preview === true;
 export const scenes = raw.scenes;
 export const concepts = raw.concepts;
 export const resources = raw.resources;
+// '교실 도구함'에 나오는 자료('자료 구분'이 학급경영 도구)와 '자료실'에 나오는 나머지
+export const isTool = (r) => r.kind === TOOL_KIND;
+export const tools = resources.filter(isTool);
+export const materials = resources.filter((r) => !isTool(r));
 
 const bySlug = (list) => new Map(list.map((x) => [x.slug, x]));
 const sceneMap = bySlug(scenes);

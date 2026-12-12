@@ -35,6 +35,14 @@ export const SEASON_RESOURCE_COUNT = 3; // 첫 화면 '지금 시기' 띠에 보
 export const AREAS = ['생활지도', '교실 환경', '수업 행동', '참여와 관계', '교사'];
 export const SEASONS = ['학기초', '학기중', '학기말', '상시'];
 export const RESOURCE_TYPES = ['활동지', '체크리스트', '수업자료', '웹 프로그램', '설치 프로그램'];
+// '교실 도구함' 탭: 노션 '자료'의 '자료 구분'에서 이 값을 고른 줄은 자료실 대신 도구함에 나옵니다.
+// (비워 두거나 '교실행동디자인 자료'를 고르면 자료실에 나옵니다.)
+export const TOOL_KIND = '학급경영 도구';
+// 도구함 카드에 붙는 형식 표시
+export const TOOL_FORMAT = {
+  '웹 프로그램': { emoji: '🌐', label: '웹 · 설치 없이 바로' },
+  '설치 프로그램': { emoji: '💻', label: '윈도우 프로그램' },
+};
 export const FIELDS = ['행동경제학', '인지심리학', '사회심리학', '교육심리학', '환경심리학'];
 
 export const PRINCIPLES = [

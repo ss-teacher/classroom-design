@@ -1,11 +1,18 @@
 ---
 import { href, conceptsOf, scenesOf, searchText, resourceEmoji } from '../lib/data.js';
-const { resource: r, tone = 'light', filter = false } = Astro.props;
-const concepts = conceptsOf(r);
-const scenes = scenesOf(r);
+import { TOOL_FORMAT } from '../../site.config.mjs';
+const { resource: r, tone = 'light', filter = false, tool = false } = Astro.props;
+// tool: 교실 도구함 카드 — 유형 대신 형식(웹/윈도우)을 보여 주고, 근거 개념 줄은 생략합니다.
+const format = tool ? TOOL_FORMAT[r.type] : null;
+const concepts = tool ? [] : conceptsOf(r);
+const scenes = tool ? [] : scenesOf(r);
 // 버튼에는 확장자(.pdf)와 밑줄(_)을 뺀 이름을 보여 줍니다.
 const fileLabel = (name) => name.replace(/\.[^.]+$/, '').replaceAll('_', ' ');
-const ready =r.runUrl || r.files.length > 0;
+// 실행 링크가 없고 .html 파일이 있으면, 그 파일을 새 창에서 바로 여는 '바로 실행' 버튼을 만듭니다.
+const htmlFile = !r.runUrl && r.files.find((f) => /\.html?$/i.test(f.name));
+const fileHref = (f) => (f.external ? f.href : href(`/${f.path}`));
+const runHref = r.runUrl || (htmlFile ? fileHref(htmlFile) : null);
+const ready = runHref || r.files.length > 0;
 const attrs = filter
   ? {
       'data-item': '',
@@ -19,8 +26,13 @@ const attrs = filter
 
 <article class:list={['card', 'rcard', tone === 'dark' && 'rcard--dark']} id={r.slug} {...attrs}>
   <div class="chips">
-    {r.type && <span class="chip chip--warm">{r.type}</span>}
-    {r.seasons.map((s) => <span class="chip chip--line">{s}</span>)}
+    {format ? (
+      <span class="chip chip--warm"><span class="emoji" aria-hidden="true">{format.emoji}</span>&nbsp;{format.label}</span>
+    ) : (
+      r.type && <span class="chip chip--warm">{r.type}</span>
+    )}
+    {tool && r.area && <span class="chip chip--line">{r.area}</span>}
+    {!tool && r.seasons.map((s) => <span class="chip chip--line">{s}</span>)}
     {r.grades.map((g) => <span class="chip chip--line">{g}</span>)}
     {!r.published && <span class="chip chip--draft">비공개</span>}
   </div>
@@ -42,8 +54,8 @@ const attrs = filter
   }
   <div class="rcard__actions">
     {
-      r.runUrl && (
-        <a class="btn btn--accent" href={r.runUrl} target="_blank" rel="noopener noreferrer">
+      runHref && (
+        <a class="btn btn--accent" href={runHref} target="_blank" rel="noopener noreferrer">
           바로 실행
         </a>
       )
@@ -51,8 +63,8 @@ const attrs = filter
     {
       r.files.map((f) => (
         <a
-          class:list={['btn', r.runUrl ? (tone === 'dark' ? 'btn--accent' : 'btn--ghost') : 'btn--accent']}
-          href={f.external ? f.href : href(`/${f.path}`)}
+          class:list={['btn', runHref ? (tone === 'dark' ? 'btn--accent' : 'btn--ghost') : 'btn--accent']}
+          href={fileHref(f)}
           download={f.external ? undefined : f.name}
         >
           {r.files.length > 1 ? `내려받기 · ${fileLabel(f.name)}` : '내려받기'}
