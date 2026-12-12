@@ -3,7 +3,8 @@ import '../styles/global.css';
 import { SITE } from '../../site.config.mjs';
 import { href, preview } from '../lib/data.js';
 
-const { title, description = SITE.description } = Astro.props;
+// section: 메뉴에서 밑줄을 칠 곳을 직접 정할 때 (예: 도구 자세히 보기 화면은 '교실 도구함')
+const { title, description = SITE.description, section } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const menu = [
   { label: '장면으로 찾기', path: '/scenes/' },
@@ -50,7 +51,7 @@ const here = Astro.url.pathname;
         <nav class="nav" aria-label="주 메뉴">
           {
             menu.map((m) => (
-              <a href={href(m.path)} aria-current={here.startsWith(href(m.path)) ? 'page' : undefined}>
+              <a href={href(m.path)} aria-current={(section ? section === m.path : here.startsWith(href(m.path))) ? 'page' : undefined}>
                 {m.label}
               </a>
             ))

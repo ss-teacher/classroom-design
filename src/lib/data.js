@@ -89,3 +89,50 @@ export const conceptEmoji = (c) => c.icon || EMOJI.principle[c.principles[0]] ||
 export const resourceEmoji = (r) => r.icon || EMOJI.type[r.type] || EMOJI.fallback.resource;
 
 export const searchText =(...parts) => parts.filter(Boolean).join(' ').toLowerCase();
+
+// ── 자료 파일과 버튼 ──
+// 화면에는 확장자(.pdf)와 밑줄(_)을 뺀 이름을 보여 줍니다.
+export const fileLabel = (name) => name.replace(/\.[^.]+$/, '').replaceAll('_', ' ');
+const FILE_KIND = {
+  pdf: ['📄', 'PDF'],
+  ppt: ['📊', 'PPT'],
+  pptx: ['📊', 'PPT'],
+  hwp: ['📝', '한글'],
+  hwpx: ['📝', '한글'],
+  doc: ['📝', 'Word'],
+  docx: ['📝', 'Word'],
+  xls: ['📈', '엑셀'],
+  xlsx: ['📈', '엑셀'],
+  html: ['🌐', '웹 프로그램'],
+  htm: ['🌐', '웹 프로그램'],
+  zip: ['📦', '압축 파일'],
+  exe: ['💻', '윈도우 프로그램'],
+  png: ['🖼️', '그림'],
+  jpg: ['🖼️', '그림'],
+  jpeg: ['🖼️', '그림'],
+};
+export const sizeText = (n) =>
+  !n ? '' : n >= 1048576 ? `${(n / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(n / 1024))}KB`;
+export function resourceFiles(r) {
+  return r.files.map((f) => {
+    const ext = (f.name.match(/\.([^.]+)$/)?.[1] ?? '').toLowerCase();
+    const [emoji, kind] = FILE_KIND[ext] ?? ['📎', ext ? ext.toUpperCase() : '파일'];
+    return {
+      name: f.name,
+      label: fileLabel(f.name),
+      href: f.external ? f.href : href(`/${f.path}`),
+      external: Boolean(f.external),
+      emoji,
+      kind,
+      size: sizeText(f.size),
+      html: ext === 'html' || ext === 'htm',
+    };
+  });
+}
+// 대표 버튼: 실행 링크가 있으면 그것, 없으면 .html 파일을 새 창에서 엽니다.
+export function resourceRun(r) {
+  if (r.runUrl) return { href: r.runUrl, label: r.type === '설치 프로그램' ? '프로그램 받기' : '바로 실행' };
+  const page = resourceFiles(r).find((f) => f.html);
+  return page ? { href: page.href, label: '바로 실행' } : null;
+}
+export const resourceHref = (r) => href(`/library/${r.slug}/`);

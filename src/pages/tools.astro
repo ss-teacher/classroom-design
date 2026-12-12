@@ -6,7 +6,6 @@ import { AREAS } from '../../site.config.mjs';
 import { tools, href } from '../lib/data.js';
 // 노션 '자료'에서 '자료 구분'을 '학급경영 도구'로 고른 줄이 여기에 나옵니다.
 const areas = AREAS.filter((a) => tools.some((t) => t.area === a));
-const hasWindows = tools.some((t) => t.type === '설치 프로그램');
 ---
 
 <Layout
@@ -40,19 +39,6 @@ const hasWindows = tools.some((t) => t.type === '설치 프로그램');
       areas.length > 1 && (
         <div class="filters">
           <FilterRow label="영역" group="area" options={areas} />
-        </div>
-      )
-    }
-
-    {
-      hasWindows && (
-        <div class="tools-help">
-          <span class="emoji" aria-hidden="true">🛡️</span>
-          <p>
-            윈도우 프로그램을 처음 실행할 때 <strong>'Windows의 PC 보호'</strong> 창이 뜰 수 있습니다. 개인이 만든 프로그램에 흔히
-            나오는 안내입니다. <strong>추가 정보 → 실행</strong>을 누르면 열립니다. 학교 컴퓨터는 설치가 막혀 있을 수 있으니 정보
-            담당 선생님께 확인해 주세요.
-          </p>
         </div>
       )
     }

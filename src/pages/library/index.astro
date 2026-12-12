@@ -1,9 +1,9 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ResourceCard from '../components/ResourceCard.astro';
-import FilterRow from '../components/FilterRow.astro';
-import { SEASONS, RESOURCE_TYPES, AREAS } from '../../site.config.mjs';
-import { materials, tools, href } from '../lib/data.js';
+import Layout from '../../layouts/Layout.astro';
+import ResourceCard from '../../components/ResourceCard.astro';
+import FilterRow from '../../components/FilterRow.astro';
+import { SEASONS, RESOURCE_TYPES, AREAS } from '../../../site.config.mjs';
+import { materials, tools, href } from '../../lib/data.js';
 // '자료 구분'이 학급경영 도구인 줄은 '교실 도구함'(tools.astro)에 나옵니다.
 ---
 
@@ -42,5 +42,5 @@ import { materials, tools, href } from '../lib/data.js';
 </Layout>
 
 <script>
-  import '../scripts/filter.js';
+  import '../../scripts/filter.js';
 </script>

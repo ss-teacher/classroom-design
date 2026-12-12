@@ -1,0 +1,247 @@
+---
+// 자료 자세히 보기: 소개, 실행·내려받기, 파일 목록, 근거 개념, 관련 장면을 한 화면에 모읍니다.
+import Layout from '../../layouts/Layout.astro';
+import ConceptCard from '../../components/ConceptCard.astro';
+import SceneCard from '../../components/SceneCard.astro';
+import { TOOL_FORMAT } from '../../../site.config.mjs';
+import {
+  href,
+  resources,
+  isTool,
+  conceptsOf,
+  scenesOf,
+  resourceEmoji,
+  resourceFiles,
+  resourceRun,
+} from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return resources.map((resource) => ({ params: { slug: resource.slug }, props: { resource } }));
+}
+const { resource: r } = Astro.props;
+const tool = isTool(r);
+const format = TOOL_FORMAT[r.type];
+const files = resourceFiles(r);
+const run = resourceRun(r);
+const concepts = conceptsOf(r);
+const scenes = scenesOf(r);
+const windows = r.type === '설치 프로그램';
+const back = tool ? { label: '교실 도구함', path: '/tools/' } : { label: '자료실', path: '/library/' };
+---
+
+<Layout title={r.title} description={r.intro} section={back.path}>
+  <article class="wrap wrap--narrow">
+    <header class="detail-head">
+      <a class="back-link" href={href(back.path)}>{back.label}</a>
+      <div class="chips">
+        {
+          tool && format ? (
+            <span class="chip chip--warm">
+              <span class="emoji" aria-hidden="true">{format.emoji}</span>&nbsp;{format.label}
+            </span>
+          ) : (
+            r.type && <span class="chip chip--warm">{r.type}</span>
+          )
+        }
+        {r.area && <span class="chip chip--line">{r.area}</span>}
+        {r.seasons.map((s) => <span class="chip chip--line">{s}</span>)}
+        {r.grades.map((g) => <span class="chip chip--line">{g}</span>)}
+        {!r.published && <span class="chip chip--draft">비공개</span>}
+      </div>
+      <div class="detail-title-row">
+        <span class="tile tile--lg tile--warm" aria-hidden="true">{resourceEmoji(r)}</span>
+        <h1 class="detail-title">{r.title}</h1>
+      </div>
+      {r.intro && <p class="detail-lead">{r.intro}</p>}
+    </header>
+
+    {
+      run && (
+        <section class="run-box" aria-label="바로 쓰기">
+          <div>
+            <p class="run-box__title">{windows ? '프로그램 받기' : '설치 없이 바로 써 보세요'}</p>
+            <p class="run-box__text">
+              {windows
+                ? '내려받는 곳(새 창)이 열립니다. 윈도우 10·11에서 실행합니다.'
+                : '새 창에서 열립니다. 교실 TV·전자칠판에 띄워 쓰기 좋습니다.'}
+            </p>
+          </div>
+          <a class="btn btn--accent" href={run.href} target="_blank" rel="noopener noreferrer">
+            {run.label}
+          </a>
+        </section>
+      )
+    }
+
+    {
+      windows && (
+        <div class="pc-help">
+          <span class="emoji" aria-hidden="true">🛡️</span>
+          <p>
+            처음 실행할 때 <strong>'Windows의 PC 보호'</strong> 창이 뜰 수 있습니다. 개인이 만든 프로그램에 흔히 나오는
+            안내입니다. <strong>추가 정보 → 실행</strong>을 누르면 열립니다. 학교 컴퓨터는 설치가 막혀 있을 수 있으니 정보 담당
+            선생님께 확인해 주세요.
+          </p>
+        </div>
+      )
+    }
+
+    {
+      files.length > 0 && (
+        <section class="section" aria-labelledby="files">
+          <h2 class="section-title" id="files">
+            <span class="emoji" aria-hidden="true">📎</span>받을 수 있는 파일 {files.length}개
+          </h2>
+          <ul class="files">
+            {files.map((f) => (
+              <li class="file">
+                <span class="file__icon emoji" aria-hidden="true">{f.emoji}</span>
+                <span class="file__body">
+                  <span class="file__name">{f.label}</span>
+                  <span class="file__meta">
+                    {f.kind}
+                    {f.size && ` · ${f.size}`}
+                  </span>
+                </span>
+                <a class="btn btn--ghost btn--sm" href={f.href} download={f.external ? undefined : f.name}>
+                  내려받기
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="files__note">로그인 없이 누구나 받을 수 있습니다. 우리 반에 맞게 고쳐 쓰세요.</p>
+        </section>
+      )
+    }
+
+    {
+      !run && files.length === 0 && (
+        <p class="box">
+          <span class="emoji" aria-hidden="true">⏳</span> 파일을 준비하고 있습니다. 곧 받을 수 있습니다.
+        </p>
+      )
+    }
+
+    {
+      concepts.length > 0 && (
+        <section class="section" aria-labelledby="concepts">
+          <h2 class="section-title" id="concepts">
+            <span class="emoji" aria-hidden="true">💡</span>이 자료의 바탕이 된 개념
+          </h2>
+          <div class="grid">
+            {concepts.map((c) => (
+              <ConceptCard concept={c} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      scenes.length > 0 && (
+        <section class="section" aria-labelledby="scenes">
+          <h2 class="section-title" id="scenes">
+            <span class="emoji" aria-hidden="true">🧩</span>이런 장면에서 써 보세요
+          </h2>
+          <div class="stack">
+            {scenes.map((s) => (
+              <SceneCard scene={s} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</Layout>
+
+<style>
+  .run-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: var(--green);
+    color: #fff;
+  }
+  .run-box__title {
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+  .run-box__text {
+    color: var(--on-dark-soft);
+    font-size: 0.9375rem;
+  }
+  .pc-help {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--chalk-tint);
+    line-height: 1.65;
+  }
+  .pc-help .emoji {
+    font-size: 1.375rem;
+    line-height: 1.4;
+  }
+  .files {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .file {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--card);
+  }
+  .file + .file {
+    border-top: 1px solid var(--line);
+  }
+  .file__icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--soft-bg);
+    font-size: 1.375rem;
+  }
+  .file__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .file__name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .file__meta {
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+  .files__note {
+    margin-top: 10px;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 480px) {
+    .file {
+      flex-wrap: wrap;
+    }
+    .file .btn {
+      margin-left: 58px;
+    }
+  }
+</style>

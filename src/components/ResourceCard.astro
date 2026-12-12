@@ -1,18 +1,22 @@
 ---
-import { href, conceptsOf, scenesOf, searchText, resourceEmoji } from '../lib/data.js';
+// 자료 카드: 목록에서는 간단히 보여 주고, 카드를 누르면 '자세히 보기' 화면으로 갑니다.
+import {
+  conceptsOf,
+  searchText,
+  resourceEmoji,
+  resourceFiles,
+  resourceRun,
+  resourceHref,
+} from '../lib/data.js';
 import { TOOL_FORMAT } from '../../site.config.mjs';
 const { resource: r, tone = 'light', filter = false, tool = false } = Astro.props;
-// tool: 교실 도구함 카드 — 유형 대신 형식(웹/윈도우)을 보여 주고, 근거 개념 줄은 생략합니다.
+// tool: 교실 도구함 카드 — 유형 대신 형식(웹/윈도우)과 영역을 보여 줍니다.
 const format = tool ? TOOL_FORMAT[r.type] : null;
-const concepts = tool ? [] : conceptsOf(r);
-const scenes = tool ? [] : scenesOf(r);
-// 버튼에는 확장자(.pdf)와 밑줄(_)을 뺀 이름을 보여 줍니다.
-const fileLabel = (name) => name.replace(/\.[^.]+$/, '').replaceAll('_', ' ');
-// 실행 링크가 없고 .html 파일이 있으면, 그 파일을 새 창에서 바로 여는 '바로 실행' 버튼을 만듭니다.
-const htmlFile = !r.runUrl && r.files.find((f) => /\.html?$/i.test(f.name));
-const fileHref = (f) => (f.external ? f.href : href(`/${f.path}`));
-const runHref = r.runUrl || (htmlFile ? fileHref(htmlFile) : null);
-const ready = runHref || r.files.length > 0;
+const concepts = conceptsOf(r);
+const files = resourceFiles(r);
+const run = resourceRun(r);
+// 파일이 하나뿐이고 실행 버튼이 없으면, 카드에서 바로 내려받을 수 있게 합니다.
+const single = !run && files.length === 1 ? files[0] : null;
 const attrs = filter
   ? {
       'data-item': '',
@@ -22,61 +26,53 @@ const attrs = filter
       'data-search': searchText(r.title, r.intro),
     }
   : {};
+const meta = [
+  files.length > 0 && `📎 파일 ${files.length}개`,
+  !tool && concepts.length > 0 && `💡 개념 ${concepts.length}개`,
+].filter(Boolean);
 ---
 
 <article class:list={['card', 'rcard', tone === 'dark' && 'rcard--dark']} id={r.slug} {...attrs}>
+  <div class="card-top">
+    <span class="tile tile--warm" aria-hidden="true">{resourceEmoji(r)}</span>
+    <h3 class="rcard__title"><a class="rcard__link" href={resourceHref(r)}>{r.title}</a></h3>
+  </div>
   <div class="chips">
-    {format ? (
-      <span class="chip chip--warm"><span class="emoji" aria-hidden="true">{format.emoji}</span>&nbsp;{format.label}</span>
-    ) : (
-      r.type && <span class="chip chip--warm">{r.type}</span>
-    )}
+    {
+      format ? (
+        <span class="chip chip--warm">
+          <span class="emoji" aria-hidden="true">{format.emoji}</span>&nbsp;{format.label}
+        </span>
+      ) : (
+        r.type && <span class="chip chip--warm">{r.type}</span>
+      )
+    }
     {tool && r.area && <span class="chip chip--line">{r.area}</span>}
     {!tool && r.seasons.map((s) => <span class="chip chip--line">{s}</span>)}
     {r.grades.map((g) => <span class="chip chip--line">{g}</span>)}
     {!r.published && <span class="chip chip--draft">비공개</span>}
   </div>
-  <div class="card-top">
-    <span class="tile tile--warm" aria-hidden="true">{resourceEmoji(r)}</span>
-    <h3 class="rcard__title">{r.title}</h3>
-  </div>
   <p class="rcard__intro">{r.intro}</p>
-  {
-    concepts.length > 0 ? (
-      <p class="rcard__links">
-        근거 개념 {concepts.map((c) => <a href={href(`/concepts/${c.slug}/`)}>{c.title}</a>)}
-      </p>
-    ) : scenes.length > 0 ? (
-      <p class="rcard__links">
-        관련 장면 {scenes.map((s) => <a href={href(`/scenes/${s.slug}/`)}>{s.title}</a>)}
-      </p>
-    ) : null
-  }
-  <div class="rcard__actions">
-    {
-      runHref && (
-        <a class="btn btn--accent" href={runHref} target="_blank" rel="noopener noreferrer">
-          바로 실행
-        </a>
-      )
-    }
-    {
-      r.files.map((f) => (
-        <a
-          class:list={['btn', runHref ? (tone === 'dark' ? 'btn--accent' : 'btn--ghost') : 'btn--accent']}
-          href={fileHref(f)}
-          download={f.external ? undefined : f.name}
-        >
-          {r.files.length > 1 ? `내려받기 · ${fileLabel(f.name)}` : '내려받기'}
-        </a>
-      ))
-    }
-    {
-      !ready && (
-        <button class="btn" type="button" disabled>
-          준비 중
-        </button>
-      )
-    }
+  <div class="rcard__foot">
+    <span class="rcard__meta">{meta.join(' · ')}</span>
+    <div class="rcard__actions">
+      {
+        run && (
+          <a class="btn btn--accent btn--sm" href={run.href} target="_blank" rel="noopener noreferrer">
+            {run.label}
+          </a>
+        )
+      }
+      {
+        single && (
+          <a class="btn btn--accent btn--sm" href={single.href} download={single.external ? undefined : single.name}>
+            내려받기
+          </a>
+        )
+      }
+      <a class="btn btn--ghost btn--sm" href={resourceHref(r)} aria-label={`${r.title} 자세히 보기`}>
+        자세히 보기
+      </a>
+    </div>
   </div>
 </article>
